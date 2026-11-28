@@ -1,0 +1,50 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: ${APP}-postgres
+  annotations:
+    cnpg.io/skipEmptyWalArchiveCheck: enabled
+spec:
+  instances: 3
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    name: postgresql
+    major: ${CNPG_MAJOR}
+  postgresql:
+    synchronous:
+      method: any
+      number: 1
+      dataDurability: preferred
+  primaryUpdateMethod: switchover
+  affinity:
+    podAntiAffinityType: required
+  storage:
+    size: ${CNPG_CAPACITY:=5Gi}
+    storageClass: miroir-local
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+  bootstrap:
+    recovery:
+      source: ${APP}-postgres-backup
+      database: ${APP}
+  # pg_upgrade restarts the timeline at 1, so each major archives to its own folder.
+  externalClusters:
+    - name: ${APP}-postgres-backup
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: ${APP}-postgres
+          serverName: pg${CNPG_MAJOR}
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: ${APP}-postgres
+        serverName: pg${CNPG_MAJOR}
