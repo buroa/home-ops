@@ -13,6 +13,7 @@ resources:
   - ./bazarr/ks.yaml
   - ./brrpolice/ks.yaml
   - ./home-assistant/ks.yaml
+  - ./miru/ks.yaml
   - ./plex/ks.yaml
   - ./prowlarr/ks.yaml
   - ./qbittorrent/ks.yaml
