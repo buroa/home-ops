@@ -6,7 +6,7 @@ metadata:
   name: brrpolice
 spec:
   components:
-    - ../../../../components/kopiur
+    - ../../../../components/kopiur/statefulset
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
@@ -15,6 +15,7 @@ spec:
   postBuild:
     substitute:
       APP: brrpolice
+      KOPIUR_CLAIM: data
   prune: true
   sourceRef:
     kind: ExternalArtifact
