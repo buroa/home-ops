@@ -1,0 +1,12 @@
+---
+apiVersion: 1
+nodes:
+  silo-transcode-0:
+    url: http://silo-transcode-0.silo-transcode.silo-system.svc.cluster.local
+    key: { fromFile: /keys/silo-transcode-0 }
+  silo-transcode-1:
+    url: http://silo-transcode-1.silo-transcode.silo-system.svc.cluster.local
+    key: { fromFile: /keys/silo-transcode-1 }
+  silo-transcode-2:
+    url: http://silo-transcode-2.silo-transcode.silo-system.svc.cluster.local
+    key: { fromFile: /keys/silo-transcode-2 }

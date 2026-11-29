@@ -116,9 +116,9 @@ spec:
                   fieldRef:
                     fieldPath: metadata.name
               PORT: *port
-              SILO_CORE_URL: http://silo.default.svc.cluster.local
+              SILO_CORE_URL: http://silo.silo-system.svc.cluster.local
               SILO_NODE_KEY_FILE: /keys/node-key
-              SILO_NODE_URL: http://$(POD_NAME).silo-transcode.default.svc.cluster.local
+              SILO_NODE_URL: http://$(POD_NAME).silo-transcode.silo-system.svc.cluster.local
               TZ: America/Chicago
             probes:
               liveness: &nodeProbe

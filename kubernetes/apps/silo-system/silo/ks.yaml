@@ -7,7 +7,6 @@ metadata:
 spec:
   components:
     - ../../../../components/cnpg
-    - ../../../../components/cnpg/initdb
     - ../../../../components/dragonfly
   dependsOn:
     - name: cloudnative-pg-catalog
@@ -20,15 +19,15 @@ spec:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
       name: silo-postgres
-      namespace: default
+      namespace: silo-system
     - apiVersion: postgresql.cnpg.io/v1
       kind: Database
       name: silo
-      namespace: default
+      namespace: silo-system
     - apiVersion: dragonflydb.io/v1alpha1
       kind: Dragonfly
       name: silo-dragonfly
-      namespace: default
+      namespace: silo-system
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
@@ -40,7 +39,7 @@ spec:
       kind: Dragonfly
       current: status.phase == 'Ready'
   interval: 1h
-  path: ./kubernetes/apps/default/silo/database
+  path: ./kubernetes/apps/silo-system/silo/database
   postBuild:
     substitute:
       APP: silo
@@ -49,7 +48,7 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: silo
-  targetNamespace: default
+  targetNamespace: silo-system
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -65,7 +64,7 @@ spec:
       namespace: rook-ceph
     - name: silo-database
   interval: 1h
-  path: ./kubernetes/apps/default/silo/app
+  path: ./kubernetes/apps/silo-system/silo/app
   postBuild:
     substitute:
       APP: silo
@@ -76,4 +75,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: silo
-  targetNamespace: default
+  targetNamespace: silo-system
