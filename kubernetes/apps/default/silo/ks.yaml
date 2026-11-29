@@ -44,7 +44,7 @@ spec:
   postBuild:
     substitute:
       APP: silo
-      CNPG_MAJOR: "18"
+      CNPG_MAJOR: "19"
   prune: true
   sourceRef:
     kind: ExternalArtifact
