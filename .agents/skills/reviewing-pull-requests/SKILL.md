@@ -146,8 +146,9 @@ Search `kubernetes/` for uses of the old name, label, value, or field.
   and `healthChecks`.
 - A value, a flag, or a CRD field. Search the HelmRelease `values`,
   `valuesFrom`, and `postRenderers`, and the kustomize patches. Include the
-  patches that the FluxInstance in `kubernetes/apps/flux-system/flux-instance`
-  applies to every HelmRelease, for example a CRD upgrade policy. Also
+  patches that the FluxInstance in
+  `kubernetes/apps/flux-system/flux-operator/instance` applies to every
+  HelmRelease, for example a CRD upgrade policy. Also
   include the custom resources that other apps create from the CRDs of the
   dependency (`apiVersion: <group>`).
 
