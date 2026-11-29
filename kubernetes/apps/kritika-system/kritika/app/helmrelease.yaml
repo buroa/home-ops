@@ -55,6 +55,14 @@ spec:
         existingSecret: kritika-postgres-runtime
       owner:
         existingSecret: kritika-postgres-app
+    gatewayCache:
+      enabled: true
+      storage:
+        type: s3
+        endpoint: http://rook-ceph-rgw-ceph-objectstore.rook-ceph.svc
+        region: us-east-1
+        bucket: kritika-cache
+        existingSecret: kritika-cache
     runner:
       podTemplate:
         spec:
