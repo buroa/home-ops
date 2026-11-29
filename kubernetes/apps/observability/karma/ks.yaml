@@ -11,5 +11,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: karma
-    namespace: flux-system
   targetNamespace: observability

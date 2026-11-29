@@ -20,5 +20,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: qbittorrent
-    namespace: flux-system
   targetNamespace: default

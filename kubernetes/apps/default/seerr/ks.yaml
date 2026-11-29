@@ -19,5 +19,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: seerr
-    namespace: flux-system
   targetNamespace: default

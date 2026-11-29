@@ -11,6 +11,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: k8s-gpu-dra-driver
-    namespace: flux-system
   targetNamespace: kube-system
   wait: true
