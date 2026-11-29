@@ -37,6 +37,7 @@ spec:
                   secretKeyRef:
                     name: silo-dragonfly
                     key: uri
+              SILO_METRICS_LISTEN: 0.0.0.0:9090
               SILO_PUBLIC_URL: https://silo.k13.dev
               SILO_TRANSCODE_NODES: |-
                 {"apiVersion": 1, "nodes": {
@@ -161,6 +162,8 @@ spec:
         ports:
           http:
             port: *port
+          metrics:
+            port: 9090
       transcode:
         controller: transcode
         clusterIP: None
@@ -168,6 +171,17 @@ spec:
         ports:
           http:
             port: *port
+    serviceMonitor:
+      silo:
+        service:
+          identifier: silo
+        endpoints:
+          - port: metrics
+      transcode:
+        service:
+          identifier: transcode
+        endpoints:
+          - port: http
     route:
       app:
         hostnames:
