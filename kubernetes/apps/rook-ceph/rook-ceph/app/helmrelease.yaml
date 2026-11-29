@@ -17,6 +17,7 @@ spec:
       repository: ghcr.io/rook/ceph
     monitoring:
       enabled: true
+    obcAllowAdditionalConfigFields: maxObjects,maxSize,bucketLifecycle,bucketMaxSize
     resources:
       requests:
         cpu: 100m # unchangable
