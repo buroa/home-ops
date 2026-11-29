@@ -11,5 +11,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: cloudflared
-    namespace: flux-system
   targetNamespace: networking

@@ -20,5 +20,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: upbrr
-    namespace: flux-system
   targetNamespace: default

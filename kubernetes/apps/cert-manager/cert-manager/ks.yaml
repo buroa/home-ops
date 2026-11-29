@@ -11,7 +11,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: cert-manager
-    namespace: flux-system
   targetNamespace: cert-manager
   wait: true
 ---
@@ -34,5 +33,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: cert-manager
-    namespace: flux-system
   targetNamespace: cert-manager
