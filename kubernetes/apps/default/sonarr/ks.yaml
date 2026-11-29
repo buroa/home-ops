@@ -6,7 +6,7 @@ metadata:
   name: sonarr
 spec:
   components:
-    - ../../../../components/kopiur
+    - ../../../../components/kopiur/statefulset
     - ../../../../components/zeroscaler
   dependsOn:
     - name: rook-ceph-cluster

@@ -6,7 +6,7 @@ metadata:
   name: prowlarr
 spec:
   components:
-    - ../../../../components/kopiur
+    - ../../../../components/kopiur/statefulset
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph

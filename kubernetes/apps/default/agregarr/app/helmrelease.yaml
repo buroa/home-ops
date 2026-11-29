@@ -15,6 +15,7 @@ spec:
   values:
     controllers:
       agregarr:
+        type: statefulset
         containers:
           app:
             image:
@@ -42,6 +43,19 @@ spec:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
+        statefulset:
+          podManagementPolicy: Parallel
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 5Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
+              globalMounts:
+                - path: /app/config
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -50,10 +64,6 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
     persistence:
-      config:
-        existingClaim: "{{ .Release.Name }}"
-        globalMounts:
-          - path: /app/config
       tmpfs:
         type: emptyDir
         advancedMounts:

@@ -14,8 +14,11 @@ spec:
   interval: 1h
   values:
     workload:
+      kind: StatefulSet
       annotations:
         reloader.stakater.com/auto: "true"
+      statefulSet:
+        podManagementPolicy: Parallel
     existingSecret: miru-secret
     podSecurityContext:
       runAsUser: 1000
@@ -34,7 +37,12 @@ spec:
     plex:
       url: http://plex.default.svc.cluster.local:32400
     persistence:
-      existingClaim: miru
+      storageClassName: ceph-block
+      size: 5Gi
+      dataSourceRef:
+        apiGroup: kopiur.home-operations.com
+        kind: Restore
+        name: miru
     httpRoute:
       enabled: true
       parentRefs:
