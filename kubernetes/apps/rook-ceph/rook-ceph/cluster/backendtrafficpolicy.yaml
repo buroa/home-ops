@@ -10,6 +10,7 @@ spec:
       kind: HTTPRoute
       name: ceph-objectstore
   retry:
+    numRetries: 2
     retryOn:
       triggers:
         - reset-before-request
