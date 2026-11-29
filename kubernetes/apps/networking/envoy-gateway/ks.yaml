@@ -26,7 +26,7 @@ spec:
     - name: envoy-gateway
   interval: 1h
   path: ./kubernetes/apps/networking/envoy-gateway/proxy
-  prune: true
+  prune: false
   sourceRef:
     kind: ExternalArtifact
     name: envoy-gateway
