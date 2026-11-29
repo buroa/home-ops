@@ -1,0 +1,108 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: silo-transcoder
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.3.0
+  interval: 1h
+  # Each transcode node waits for the core, then drains for up to 10m as it rolls
+  timeout: 90m
+  values:
+    controllers:
+      silo-transcoder:
+        type: statefulset
+        replicas: 3
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/instance: "{{ .Release.Name }}"
+          # A stopping node drains its sessions for up to SILO_NODE_DRAIN_TIMEOUT (10m)
+          terminationGracePeriodSeconds: 660
+        containers:
+          app:
+            image:
+              repository: ghcr.io/silo-server/silo-server
+              tag: build-3157@sha256:775eaf93e3583193bbde65ce775e10c0c95f2637b0c02c22b5c8dec5a89a256d
+            command: ["silo"]
+            env:
+              MODE: transcode
+              POD_NAME:
+                valueFrom:
+                  fieldRef:
+                    fieldPath: metadata.name
+              SILO_CORE_URL: http://silo.default.svc.cluster.local:8080
+              SILO_NODE_KEY_FILE: /keys/node-key
+              TZ: America/Chicago
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: &port 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *probes
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 270
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              claims:
+                - name: gpu
+              requests:
+                cpu: 100m
+              limits:
+                memory: 8Gi
+        statefulset:
+          podManagementPolicy: Parallel
+    defaultPodOptions:
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: silo-transcoder-gpu
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+    service:
+      app:
+        clusterIP: None
+        publishNotReadyAddresses: true
+        ports:
+          http:
+            port: *port
+    persistence:
+      keys:
+        type: secret
+        name: silo-transcoder
+        globalMounts:
+          - path: /keys/node-key
+            subPathExpr: $(POD_NAME)
+            readOnly: true
+      media:
+        type: nfs
+        server: tank.internal
+        path: /mnt/tank/media
+        globalMounts:
+          - readOnly: true
+      tmp:
+        type: emptyDir
