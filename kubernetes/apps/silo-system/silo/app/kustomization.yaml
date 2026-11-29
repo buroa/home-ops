@@ -6,6 +6,7 @@ resources:
   - ./backendtrafficpolicy.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
+  - ./objectbucketclaim.yaml
   - ./pdb.yaml
   - ./pvc.yaml
 configMapGenerator:
