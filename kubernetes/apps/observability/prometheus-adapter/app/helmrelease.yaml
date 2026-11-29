@@ -25,9 +25,3 @@ spec:
           name:
             as: probe_success
           metricsQuery: max_over_time(<<.Series>>{<<.LabelMatchers>>}[1m])
-        - seriesQuery: '{__name__="streamapp_node_gpu_sessions"}'
-          resources:
-            namespaced: false
-          name:
-            as: streamapp_node_gpu_sessions
-          metricsQuery: sum(max_over_time(<<.Series>>{<<.LabelMatchers>>}[1m]))

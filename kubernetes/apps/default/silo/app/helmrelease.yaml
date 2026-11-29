@@ -89,7 +89,7 @@ spec:
                 memory: 8Gi
       transcode:
         type: statefulset
-        replicas: 1
+        replicas: 3
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
