@@ -20,3 +20,6 @@ subjects:
   - kind: ServiceAccount
     name: rook-ceph-rbd-csi-ceph-com-ctrlplugin-sa
     namespace: rook-ceph
+  - kind: ServiceAccount
+    name: rook-ceph-cephfs-csi-ceph-com-ctrlplugin-sa
+    namespace: rook-ceph
