@@ -8,7 +8,6 @@ resources:
   - ./helmrelease.yaml
   - ./objectbucketclaim.yaml
   - ./pdb.yaml
-  - ./pvc.yaml
 configMapGenerator:
   - name: silo-configmap
     files:

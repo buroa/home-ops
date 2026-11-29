@@ -49,8 +49,33 @@ spec:
                     key: uri
               MODE: api
               PORT: &port 80
+              SILO_ARTWORK_STORAGE: s3
               SILO_METRICS_LISTEN: 0.0.0.0:9090
               SILO_PUBLIC_URL: https://silo.k13.dev
+              SILO_S3_PRIVATE_ACCESS_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-private
+                    key: AWS_ACCESS_KEY_ID
+              SILO_S3_PRIVATE_BUCKET: silo-private
+              SILO_S3_PRIVATE_ENDPOINT: &s3 https://s3.k13.dev
+              SILO_S3_PRIVATE_SECRET_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-private
+                    key: AWS_SECRET_ACCESS_KEY
+              SILO_S3_PUBLIC_ACCESS_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-assets
+                    key: AWS_ACCESS_KEY_ID
+              SILO_S3_PUBLIC_BUCKET: silo-assets
+              SILO_S3_PUBLIC_ENDPOINT: *s3
+              SILO_S3_PUBLIC_SECRET_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-assets
+                    key: AWS_SECRET_ACCESS_KEY
               SILO_TRANSCODE_NODES_FILE: /etc/silo/transcode-nodes.yaml
               TZ: America/Chicago
             envFrom:
@@ -191,7 +216,7 @@ spec:
                 port: *port
     persistence:
       config:
-        existingClaim: data-silo-0
+        type: emptyDir
         advancedMounts:
           silo:
             app:
