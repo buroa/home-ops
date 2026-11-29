@@ -37,7 +37,13 @@ spec:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
             probes:
-              liveness: &probes
+              liveness:
+                enabled: true
+                spec:
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
                 enabled: true
                 custom: true
                 spec:
@@ -45,7 +51,11 @@ spec:
                     path: /ping
                     port: *port
                   timeoutSeconds: 5
-              readiness: *probes
+                  failureThreshold: 5
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
             resources:
               requests:
                 cpu: 10m
@@ -74,15 +84,8 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
     persistence:
-      tmpfs:
+      tmp:
         type: emptyDir
-        advancedMounts:
-          prowlarr:
-            app:
-              - path: /config/logs
-                subPath: logs
-              - path: /tmp
-                subPath: tmp
     route:
       app:
         hostnames:

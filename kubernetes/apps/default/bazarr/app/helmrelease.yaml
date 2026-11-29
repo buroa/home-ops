@@ -25,7 +25,13 @@ spec:
               BAZARR__PORT: &port 80
               TZ: America/Chicago
             probes:
-              liveness: &probes
+              liveness:
+                enabled: true
+                spec:
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
                 enabled: true
                 custom: true
                 spec:
@@ -33,7 +39,7 @@ spec:
                     path: /api/system/ping
                     port: *port
                   timeoutSeconds: 5
-              readiness: *probes
+                  failureThreshold: 5
               startup:
                 enabled: true
                 spec:
@@ -70,17 +76,8 @@ spec:
         type: nfs
         server: tank.internal
         path: /mnt/tank/media
-      tmpfs:
+      tmp:
         type: emptyDir
-        advancedMounts:
-          bazarr:
-            app:
-              - path: /config/cache
-                subPath: cache
-              - path: /config/log
-                subPath: log
-              - path: /tmp
-                subPath: tmp
     route:
       app:
         hostnames:

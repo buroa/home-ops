@@ -24,7 +24,13 @@ spec:
             env:
               TZ: America/Chicago
             probes:
-              liveness: &probes
+              liveness:
+                enabled: true
+                spec:
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
                 enabled: true
                 custom: true
                 spec:
@@ -32,7 +38,7 @@ spec:
                     path: /healthz
                     port: &port 8123
                   timeoutSeconds: 5
-              readiness: *probes
+                  failureThreshold: 5
               startup:
                 enabled: true
                 spec:
@@ -63,7 +69,8 @@ spec:
           [{
             "name": "iot",
             "namespace": "kube-system",
-            "ips": ["192.168.30.200/24"]
+            "ips": ["192.168.30.200/24"],
+            "mac": "e6:f4:82:c7:e0:47"
           }]
       securityContext:
         runAsNonRoot: true
@@ -72,19 +79,12 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
     persistence:
-      tmpfs:
+      config-cache:
+        existingClaim: "{{ .Release.Name }}-cache"
+        globalMounts:
+          - path: /config/.venv
+      tmp:
         type: emptyDir
-        advancedMounts:
-          home-assistant:
-            app:
-              - path: /config/.venv
-                subPath: .venv
-              - path: /config/logs
-                subPath: logs
-              - path: /config/tts
-                subPath: tts
-              - path: /tmp
-                subPath: tmp
     route:
       app:
         hostnames:

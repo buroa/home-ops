@@ -12,22 +12,3 @@ spec:
     kind: ExternalArtifact
     name: envoy-gateway
   targetNamespace: networking
-  wait: true
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: envoy-gateway-proxy
-spec:
-  dependsOn:
-    - name: cert-manager-issuers
-      namespace: cert-manager
-    - name: envoy-gateway
-  interval: 1h
-  path: ./kubernetes/apps/networking/envoy-gateway/proxy
-  prune: false
-  sourceRef:
-    kind: ExternalArtifact
-    name: envoy-gateway
-  targetNamespace: networking

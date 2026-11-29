@@ -14,6 +14,6 @@ spec:
           for: 1h
           annotations:
             summary: >-
-              One or more IRC channels on the {{ $labels.network }} network are enabled but not being monitored
+              {{ $labels.network }} is not being monitored by Autobrr
           labels:
             severity: critical

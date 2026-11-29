@@ -1,4 +1,14 @@
 ---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumloadbalancerippool_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: services
+spec:
+  allowFirstLastIPs: "No"
+  blocks:
+    - cidr: 192.168.20.0/24
+---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumbgpadvertisement_v2.json
 apiVersion: cilium.io/v2
 kind: CiliumBGPAdvertisement
@@ -42,3 +52,19 @@ spec:
           peerAddress: 192.168.0.1
           peerConfigRef:
             name: unifi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kube-vip
+  annotations:
+    external-dns.kubernetes.io/hostname: k8s.k13.dev
+    lbipam.cilium.io/ips: 192.168.20.10
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    k8s-app: kube-apiserver
+    tier: control-plane
+  ports:
+    - port: 6443

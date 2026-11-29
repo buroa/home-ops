@@ -28,14 +28,27 @@ releases:
       - name: hubble.ui.enabled
         value: "false"
     hooks:
-      - # Advertise Kubernetes VIP
+      - # Wait for CRDs to be available
+        command: kubectl
+        args:
+          - wait
+          - --for=create
+          - crd/ciliumbgpadvertisements.cilium.io
+          - crd/ciliumbgpclusterconfigs.cilium.io
+          - crd/ciliumbgppeerconfigs.cilium.io
+          - crd/ciliumloadbalancerippools.cilium.io
+          - --timeout=2m
+        events:
+          - postsync
+        showlogs: true
+      - # Apply Resources
         command: kubectl
         args:
           - apply
           - --field-manager=kustomize-controller
           - --namespace={{ .Release.Namespace }}
-          - --kustomize=../../kubernetes/apps/{{ .Release.Namespace }}/{{ .Release.Name }}/config
           - --server-side
+          - --filename=../../kubernetes/apps/{{ .Release.Namespace }}/{{ .Release.Name }}/app/networking.yaml
         events:
           - postsync
         showlogs: true
@@ -60,14 +73,24 @@ releases:
     needs:
       - cert-manager/cert-manager
     hooks:
-      - # Apply Stores
+      - # Wait for CRDs to be available
+        command: kubectl
+        args:
+          - wait
+          - --for=create
+          - crd/clustersecretstores.external-secrets.io
+          - --timeout=2m
+        events:
+          - postsync
+        showlogs: true
+      - # Apply Resources
         command: kubectl
         args:
           - apply
           - --field-manager=kustomize-controller
           - --namespace={{ .Release.Namespace }}
-          - --kustomize=../../kubernetes/apps/{{ .Release.Namespace }}/{{ .Release.Name }}/stores
           - --server-side
+          - --filename=../../kubernetes/apps/{{ .Release.Namespace }}/{{ .Release.Name }}/app/clustersecretstore.yaml
         events:
           - postsync
         showlogs: true

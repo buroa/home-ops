@@ -47,6 +47,11 @@ spec:
                     path: /healthz
                     port: *port
                   timeoutSeconds: 5
+                  failureThreshold: 5
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
             resources:
               requests:
                 cpu: 10m

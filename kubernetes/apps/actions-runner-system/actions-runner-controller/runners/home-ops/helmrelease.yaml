@@ -24,7 +24,7 @@ spec:
           - ReadWriteOnce
         resources:
           requests:
-            storage: 25Gi
+            storage: 10Gi
         storageClassName: miroir-local
     controllerServiceAccount:
       name: actions-runner-controller

@@ -13,7 +13,7 @@ spec:
             upsBasicBatteryTimeOnBattery_seconds > 60
           annotations:
             summary: >-
-              ZPM {{ $labels.instance }} is running on battery power
+              ZPM {{ $labels.instance }} is running on batteries
           for: 5m
           labels:
             severity: critical
