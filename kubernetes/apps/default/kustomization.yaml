@@ -22,6 +22,5 @@ resources:
   - ./recyclarr/ks.yaml
   - ./sabnzbd/ks.yaml
   - ./seerr/ks.yaml
-  - ./silo/ks.yaml
   - ./sonarr/ks.yaml
   - ./upbrr/ks.yaml
