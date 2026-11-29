@@ -1,0 +1,38 @@
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: silo-transcode
+spec:
+  # Silo has no queue that wakes a node, so one node always runs
+  minReplicas: 1
+  maxReplicas: 3
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: StatefulSet
+    name: silo-transcode
+  metrics:
+    - type: External
+      external:
+        metric:
+          name: streamapp_node_gpu_sessions
+          selector:
+            matchLabels:
+              job: silo-transcode
+        target:
+          type: AverageValue
+          averageValue: "2"
+  behavior:
+    scaleUp:
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 30
+      stabilizationWindowSeconds: 0
+    scaleDown:
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 600
+      # A stopping node drains its sessions for up to 10m
+      stabilizationWindowSeconds: 900
