@@ -36,6 +36,6 @@ spec:
           for: 5m
           annotations:
             summary: >-
-              Cert manager is hitting rate limits on {{ $labels.host }}
+              Cert manager hitting LetsEncrypt rate limits
           labels:
             severity: critical

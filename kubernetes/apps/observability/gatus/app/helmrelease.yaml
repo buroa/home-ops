@@ -46,7 +46,13 @@ spec:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
             probes:
-              liveness: &probes
+              liveness:
+                enabled: true
+                spec:
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
                 enabled: true
                 custom: true
                 spec:
@@ -54,7 +60,11 @@ spec:
                     path: /health
                     port: *port
                   timeoutSeconds: 5
-              readiness: *probes
+                  failureThreshold: 5
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
             resources:
               requests:
                 cpu: 10m

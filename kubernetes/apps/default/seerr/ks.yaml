@@ -7,6 +7,7 @@ metadata:
 spec:
   components:
     - ../../../../components/kopiur/statefulset
+    - ../../../../components/zeroscaler
   interval: 1h
   path: ./kubernetes/apps/default/seerr/app
   postBuild:

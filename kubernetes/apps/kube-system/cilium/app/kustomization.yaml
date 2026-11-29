@@ -6,3 +6,4 @@ resources:
   - ./grafanadashboard.yaml
   - ./helmrelease.yaml
   - ./httproute.yaml
+  - ./networking.yaml

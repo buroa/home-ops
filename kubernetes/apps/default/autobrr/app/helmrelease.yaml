@@ -16,8 +16,6 @@ spec:
     controllers:
       autobrr:
         type: statefulset
-        annotations:
-          reloader.stakater.com/auto: "true"
         containers:
           app:
             image:
@@ -40,12 +38,10 @@ spec:
             probes:
               liveness:
                 enabled: true
-                custom: true
                 spec:
-                  httpGet:
-                    path: /api/healthz/liveness
-                    port: *port
+                  periodSeconds: 30
                   timeoutSeconds: 5
+                  failureThreshold: 5
               readiness:
                 enabled: true
                 custom: true
@@ -54,6 +50,11 @@ spec:
                     path: /api/healthz/readiness
                     port: *port
                   timeoutSeconds: 5
+                  failureThreshold: 5
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
             resources:
               requests:
                 cpu: 10m
@@ -82,15 +83,8 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
     persistence:
-      tmpfs:
+      tmp:
         type: emptyDir
-        advancedMounts:
-          autobrr:
-            app:
-              - path: /config/log
-                subPath: log
-              - path: /tmp
-                subPath: tmp
     route:
       app:
         hostnames:

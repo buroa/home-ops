@@ -14,7 +14,7 @@ spec:
           for: 5m
           annotations:
             summary: >-
-              Mounted drive {{ $labels.device }} on device {{ $labels.instance }} has a temperature higher than {{ $value }}°C
+              Mounted drive {{ $labels.device }} on device {{ $labels.instance }} has a temperature higher than 65°C
           labels:
             severity: critical
 
@@ -48,13 +48,13 @@ spec:
           labels:
             severity: critical
 
-        - alert: SmartDeviceAvailableSpareUnderThreadhold
+        - alert: SmartDeviceAvailableSpareUnderThreshold
           expr: |-
             smartctl_device_available_spare_threshold > smartctl_device_available_spare
           for: 5m
           annotations:
             summary: >-
-              Device {{ $labels.device }} on instance {{ $labels.instance }} is under available spare threashold
+              Device {{ $labels.device }} on instance {{ $labels.instance }} is under available spare threshold
           labels:
             severity: critical
 

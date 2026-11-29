@@ -25,7 +25,13 @@ spec:
               UPBRR_WEB_PORT: &port 80
               TZ: America/Chicago
             probes:
-              liveness: &probes
+              liveness:
+                enabled: true
+                spec:
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
                 enabled: true
                 custom: true
                 spec:
@@ -33,7 +39,7 @@ spec:
                     path: /api/auth/status
                     port: *port
                   timeoutSeconds: 5
-              readiness: *probes
+                  failureThreshold: 5
               startup:
                 enabled: true
                 spec:

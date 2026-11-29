@@ -26,7 +26,13 @@ spec:
               PLEX_NO_AUTH_NETWORKS: 192.168.1.0/24
               TZ: America/Chicago
             probes:
-              liveness: &probes
+              liveness:
+                enabled: true
+                spec:
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
                 enabled: true
                 custom: true
                 spec:
@@ -34,7 +40,7 @@ spec:
                     path: /identity
                     port: &port 32400
                   timeoutSeconds: 5
-              readiness: *probes
+                  failureThreshold: 5
               startup:
                 enabled: true
                 spec:
@@ -78,17 +84,10 @@ spec:
         path: /mnt/tank/media
         globalMounts:
           - readOnly: true
-      tmpfs:
+      tmp:
         type: emptyDir
-        advancedMounts:
-          plex:
-            app:
-              - path: /config/Library/Application Support/Plex Media Server/Logs
-                subPath: logs
-              - path: /transcode
-                subPath: transcode
-              - path: /tmp
-                subPath: tmp
+      transcode:
+        type: emptyDir
     route:
       app:
         annotations:
