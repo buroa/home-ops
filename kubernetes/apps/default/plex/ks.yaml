@@ -9,11 +9,6 @@ spec:
     - ../../../../components/gpu
     - ../../../../components/kopiur/statefulset
     - ../../../../components/zeroscaler
-  dependsOn:
-    - name: k8s-gpu-dra-driver
-      namespace: kube-system
-    - name: rook-ceph-cluster
-      namespace: rook-ceph
   interval: 1h
   path: ./kubernetes/apps/default/plex/app
   postBuild:

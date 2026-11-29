@@ -43,6 +43,11 @@ metadata:
 spec:
   dependsOn:
     - name: kritika-database
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: kritika
+      namespace: kritika-system
   interval: 1h
   path: ./kubernetes/apps/kritika-system/kritika/app
   prune: true

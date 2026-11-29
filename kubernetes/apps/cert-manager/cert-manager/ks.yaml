@@ -5,6 +5,11 @@ kind: Kustomization
 metadata:
   name: cert-manager
 spec:
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: cert-manager
+      namespace: cert-manager
   interval: 1h
   path: ./kubernetes/apps/cert-manager/cert-manager/app
   prune: true
@@ -12,7 +17,6 @@ spec:
     kind: ExternalArtifact
     name: cert-manager
   targetNamespace: cert-manager
-  wait: true
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1

@@ -62,7 +62,7 @@ spec:
         k8s.v1.cni.cncf.io/networks: |-
           [{
             "name": "iot",
-            "namespace": "networking",
+            "namespace": "kube-system",
             "ips": ["192.168.30.200/24"]
           }]
       securityContext:
@@ -97,4 +97,5 @@ spec:
       app:
         ports:
           http:
+            appProtocol: kubernetes.io/ws
             port: *port

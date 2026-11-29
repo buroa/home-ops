@@ -9,9 +9,7 @@ spec:
     - ../../../../components/kopiur/statefulset
   dependsOn:
     - name: multus-networks
-      namespace: networking
-    - name: rook-ceph-cluster
-      namespace: rook-ceph
+      namespace: kube-system
   interval: 1h
   path: ./kubernetes/apps/default/home-assistant/app
   postBuild:
