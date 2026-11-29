@@ -28,6 +28,9 @@ spec:
         name: ${KOPIUR_CLAIM:=config}-${APP}-0
       # The Restore finds snapshots by this path, and the path of a StatefulSet claim differs.
       sourcePathOverride: /pvc/${APP}
+  staging:
+    # Empty copies the source claim's modes; [ReadOnlyMany] makes ceph-csi mount a CephFS snapshot with no copy
+    accessModes: ${KOPIUR_STAGING_ACCESSMODES:=[]}
   verification:
     quick:
       schedule:
