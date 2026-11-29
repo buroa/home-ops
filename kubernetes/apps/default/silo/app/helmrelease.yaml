@@ -49,6 +49,7 @@ spec:
                     key: uri
               # Separate API processes share state through Redis only in this mode
               MODE: api
+              PORT: &port 80
               SILO_METRICS_LISTEN: 0.0.0.0:9090
               SILO_PUBLIC_URL: https://silo.k13.dev
               SILO_TRANSCODE_NODES_FILE: /etc/silo/transcode-nodes.yaml
@@ -69,7 +70,7 @@ spec:
                 spec:
                   httpGet:
                     path: /api/v1/ready
-                    port: &port 8080
+                    port: *port
                   timeoutSeconds: 5
                   failureThreshold: 5
               startup:
@@ -115,8 +116,11 @@ spec:
                 valueFrom:
                   fieldRef:
                     fieldPath: metadata.name
-              SILO_CORE_URL: http://silo.default.svc.cluster.local:8080
+              PORT: *port
+              SILO_CORE_URL: http://silo.default.svc.cluster.local
               SILO_NODE_KEY_FILE: /keys/node-key
+              # The node list sets a URL only when it creates a node, so each node declares its own
+              SILO_NODE_URL: http://$(POD_NAME).silo-transcode.default.svc.cluster.local
               TZ: America/Chicago
             probes:
               liveness: &nodeProbe
