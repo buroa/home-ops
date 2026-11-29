@@ -17,9 +17,19 @@ spec:
   values:
     controllers:
       silo:
-        type: statefulset
+        replicas: 2
+        strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/controller: silo
+                  app.kubernetes.io/instance: "{{ .Release.Name }}"
         containers:
           app:
             image:
@@ -37,14 +47,11 @@ spec:
                   secretKeyRef:
                     name: silo-dragonfly
                     key: uri
+              # Separate API processes share state through Redis only in this mode
+              MODE: api
               SILO_METRICS_LISTEN: 0.0.0.0:9090
               SILO_PUBLIC_URL: https://silo.k13.dev
-              SILO_TRANSCODE_NODES: |-
-                {"apiVersion": 1, "nodes": {
-                  "silo-transcode-0": {"url": "http://silo-transcode-0.silo-transcode.default.svc.cluster.local:8080", "key": {"fromFile": "/keys/silo-transcode-0"}},
-                  "silo-transcode-1": {"url": "http://silo-transcode-1.silo-transcode.default.svc.cluster.local:8080", "key": {"fromFile": "/keys/silo-transcode-1"}},
-                  "silo-transcode-2": {"url": "http://silo-transcode-2.silo-transcode.default.svc.cluster.local:8080", "key": {"fromFile": "/keys/silo-transcode-2"}}
-                }}
+              SILO_TRANSCODE_NODES_FILE: /etc/silo/transcode-nodes.yaml
               TZ: America/Chicago
             envFrom:
               - secretRef:
@@ -80,19 +87,6 @@ spec:
                 cpu: 100m
               limits:
                 memory: 8Gi
-        statefulset:
-          podManagementPolicy: Parallel
-          volumeClaimTemplates:
-            - name: config
-              accessMode: ReadWriteOnce
-              size: 20Gi
-              storageClass: ceph-block
-              dataSourceRef:
-                apiGroup: kopiur.home-operations.com
-                kind: Restore
-                name: "{{ .Release.Name }}"
-              globalMounts:
-                - path: /config/silo
       transcode:
         type: statefulset
         replicas: 3
@@ -194,6 +188,21 @@ spec:
               - identifier: silo
                 port: *port
     persistence:
+      config:
+        existingClaim: data-silo-0
+        advancedMounts:
+          silo:
+            app:
+              - path: /config/silo
+      nodes:
+        type: configMap
+        name: silo-configmap
+        advancedMounts:
+          silo:
+            app:
+              - path: /etc/silo/transcode-nodes.yaml
+                subPath: transcode-nodes.yaml
+                readOnly: true
       keys:
         type: secret
         name: silo-transcode

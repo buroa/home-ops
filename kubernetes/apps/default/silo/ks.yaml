@@ -60,7 +60,6 @@ spec:
   components:
     - ../../../../components/gpu
     - ../../../../components/kopiur/statefulset
-    - ../../../../components/zeroscaler
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
@@ -70,6 +69,8 @@ spec:
   postBuild:
     substitute:
       APP: silo
+      KOPIUR_CLAIM: data
+      KOPIUR_SNAPSHOTCLASS: csi-ceph-filesystem
   prune: true
   sourceRef:
     kind: ExternalArtifact
