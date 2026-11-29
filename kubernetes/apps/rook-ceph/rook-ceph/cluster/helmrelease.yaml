@@ -147,7 +147,6 @@ spec:
             replicated:
               size: 3
             parameters:
-              # With three OSDs a bulk pool starts at 128 PGs and passes mon_max_pg_per_osd
               bulk: "false"
             quotas:
               maxSize: 100Gi

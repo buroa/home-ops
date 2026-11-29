@@ -10,7 +10,6 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: silo
-  # A transcode moved off a dead node is known only to the API replica that moved it
   loadBalancer:
     type: ConsistentHash
     consistentHash:
