@@ -12,6 +12,10 @@ spec:
       ref:
         tag: 0.99.1
   interval: 1h
+  valuesFrom:
+    - kind: ConfigMap
+      name: flux-metrics-configmap
+      valuesKey: flux-metrics.yaml
   values:
     fullnameOverride: *app
     global:
@@ -75,6 +79,7 @@ spec:
               matchers: ['alertname = "InfoInhibitor"']
             - receiver: heartbeat
               matchers: ['alertname = "Watchdog"']
+              group_interval: 2m
               group_wait: 0s
               repeat_interval: 2m30s
             - receiver: pushover
@@ -119,6 +124,7 @@ spec:
                 title: >-
                   [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}
                 token_file: /etc/vm/secrets/alertmanager-secret/ALERTMANAGER_PUSHOVER_APP_TOKEN
+                ttl: 24h
                 url_title: View in Alertmanager
                 user_key_file: /etc/vm/secrets/alertmanager-secret/ALERTMANAGER_PUSHOVER_USER_KEY
       monzoTemplate:
@@ -191,6 +197,10 @@ spec:
           resources:
             requests:
               storage: 100Gi
+          dataSourceRef:
+            apiGroup: kopiur.home-operations.com
+            kind: Restore
+            name: vmsingle
         useStrictSecurity: true
     vlsingle:
       enabled: true
@@ -209,6 +219,10 @@ spec:
           resources:
             requests:
               storage: 50Gi
+          dataSourceRef:
+            apiGroup: kopiur.home-operations.com
+            kind: Restore
+            name: vlsingle
     vlagent:
       enabled: true
       spec:

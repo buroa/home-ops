@@ -13,6 +13,9 @@ spec:
         tag: 0.12.14
   interval: 1h
   values:
+    autoEvictAfter: 1h
+    drbd:
+      alExtents: 6007
     groupSnapshots:
       enabled: true
     monitoring:

@@ -13,6 +13,8 @@ spec:
         tag: 0.64.0
   interval: 1h
   values:
+    commonAnnotations:
+      fluxcd.controlplane.io/reconcileArtifactEvery: 1h
     instance:
       components:
         - source-controller
@@ -58,7 +60,6 @@ spec:
                                   strategy:
                                     name: RemediateOnFailure
                                   remediation:
-                                    remediateLastFailure: true
                                     retries: 2
                             target:
                               group: helm.toolkit.fluxcd.io

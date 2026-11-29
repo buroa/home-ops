@@ -10,7 +10,7 @@ spec:
       rules:
         - alert: UPSOnBattery
           expr: |-
-            upsBasicBatteryTimeOnBattery_seconds > 0
+            upsBasicBatteryTimeOnBattery_seconds > 60
           annotations:
             summary: >-
               ZPM {{ $labels.instance }} is running on battery power
