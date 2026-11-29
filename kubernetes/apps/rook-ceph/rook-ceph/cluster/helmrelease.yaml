@@ -86,7 +86,7 @@ spec:
             imageFormat: "2"
     cephBlockPoolsVolumeSnapshotClass:
       enabled: true
-      name: csi-ceph-blockpool
+      name: csi-ceph-block
       isDefault: true
     cephFileSystems:
       - name: ceph-filesystem
