@@ -47,7 +47,6 @@ spec:
                   secretKeyRef:
                     name: silo-dragonfly
                     key: uri
-              # Separate API processes share state through Redis only in this mode
               MODE: api
               PORT: &port 80
               SILO_METRICS_LISTEN: 0.0.0.0:9090
@@ -119,7 +118,6 @@ spec:
               PORT: *port
               SILO_CORE_URL: http://silo.default.svc.cluster.local
               SILO_NODE_KEY_FILE: /keys/node-key
-              # The node list sets a URL only when it creates a node, so each node declares its own
               SILO_NODE_URL: http://$(POD_NAME).silo-transcode.default.svc.cluster.local
               TZ: America/Chicago
             probes:
