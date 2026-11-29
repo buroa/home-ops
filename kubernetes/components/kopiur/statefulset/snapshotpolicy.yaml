@@ -29,7 +29,7 @@ spec:
       # The Restore finds snapshots by this path, and the path of a StatefulSet claim differs.
       sourcePathOverride: /pvc/${APP}
   staging:
-    accessModes: ${KOPIUR_STAGING_ACCESSMODES:=[]}
+    accessModes: ["${KOPIUR_STAGING_ACCESSMODES:=ReadWriteOnce}"]
   verification:
     quick:
       schedule:

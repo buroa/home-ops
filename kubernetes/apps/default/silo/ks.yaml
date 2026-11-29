@@ -71,7 +71,7 @@ spec:
       APP: silo
       KOPIUR_CLAIM: data
       KOPIUR_SNAPSHOTCLASS: csi-ceph-filesystem
-      KOPIUR_STAGING_ACCESSMODES: "[ReadOnlyMany]"
+      KOPIUR_STAGING_ACCESSMODES: ReadOnlyMany
   prune: true
   sourceRef:
     kind: ExternalArtifact
