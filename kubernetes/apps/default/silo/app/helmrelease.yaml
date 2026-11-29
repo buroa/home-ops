@@ -12,8 +12,8 @@ spec:
       ref:
         tag: 5.3.0
   interval: 1h
-  # The pre-migration backup and 20m of migrations run before the API listens
-  timeout: 45m
+  # The pre-migration backup and 20m of migrations run before the API listens, then each transcode node drains for up to 10m as it rolls
+  timeout: 90m
   values:
     controllers:
       silo:
@@ -40,9 +40,9 @@ spec:
               SILO_PUBLIC_URL: https://silo.k13.dev
               SILO_TRANSCODE_NODES: |-
                 {"apiVersion": 1, "nodes": {
-                  "silo-transcoder-0": {"url": "http://silo-transcoder-0.silo-transcoder.default.svc.cluster.local:8080", "key": {"fromFile": "/keys/silo-transcoder-0"}},
-                  "silo-transcoder-1": {"url": "http://silo-transcoder-1.silo-transcoder.default.svc.cluster.local:8080", "key": {"fromFile": "/keys/silo-transcoder-1"}},
-                  "silo-transcoder-2": {"url": "http://silo-transcoder-2.silo-transcoder.default.svc.cluster.local:8080", "key": {"fromFile": "/keys/silo-transcoder-2"}}
+                  "silo-transcode-0": {"url": "http://silo-transcode-0.silo-transcode.default.svc.cluster.local:8080", "key": {"fromFile": "/keys/silo-transcode-0"}},
+                  "silo-transcode-1": {"url": "http://silo-transcode-1.silo-transcode.default.svc.cluster.local:8080", "key": {"fromFile": "/keys/silo-transcode-1"}},
+                  "silo-transcode-2": {"url": "http://silo-transcode-2.silo-transcode.default.svc.cluster.local:8080", "key": {"fromFile": "/keys/silo-transcode-2"}}
                 }}
               TZ: America/Chicago
             envFrom:
@@ -68,11 +68,11 @@ spec:
                 enabled: true
                 spec:
                   failureThreshold: 240
-            securityContext:
+            securityContext: &securityContext
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
-            resources:
+            resources: &resources
               claims:
                 - name: gpu
               requests:
@@ -92,6 +92,59 @@ spec:
                 name: "{{ .Release.Name }}"
               globalMounts:
                 - path: /config/silo
+      transcode:
+        type: statefulset
+        replicas: 3
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/controller: transcode
+                  app.kubernetes.io/instance: "{{ .Release.Name }}"
+          # A stopping node drains its sessions for up to SILO_NODE_DRAIN_TIMEOUT (10m)
+          terminationGracePeriodSeconds: 660
+        containers:
+          app:
+            image:
+              repository: ghcr.io/silo-server/silo-server
+              tag: build-3157@sha256:775eaf93e3583193bbde65ce775e10c0c95f2637b0c02c22b5c8dec5a89a256d
+            command: ["silo"]
+            env:
+              MODE: transcode
+              POD_NAME:
+                valueFrom:
+                  fieldRef:
+                    fieldPath: metadata.name
+              SILO_CORE_URL: http://silo.default.svc.cluster.local:8080
+              SILO_NODE_KEY_FILE: /keys/node-key
+              TZ: America/Chicago
+            probes:
+              liveness: &nodeProbe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *nodeProbe
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 270
+            securityContext: *securityContext
+            resources: *resources
+        statefulset:
+          podManagementPolicy: Parallel
+          serviceName:
+            identifier: transcode
     defaultPodOptions:
       resourceClaims:
         - name: gpu
@@ -103,7 +156,15 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
     service:
-      app:
+      silo:
+        controller: silo
+        ports:
+          http:
+            port: *port
+      transcode:
+        controller: transcode
+        clusterIP: None
+        publishNotReadyAddresses: true
         ports:
           http:
             port: *port
@@ -114,13 +175,24 @@ spec:
         parentRefs:
           - name: envoy-internal
             namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: silo
+                port: *port
     persistence:
       keys:
         type: secret
-        name: silo-transcoder
-        globalMounts:
-          - path: /keys
-            readOnly: true
+        name: silo-transcode
+        advancedMounts:
+          silo:
+            app:
+              - path: /keys
+                readOnly: true
+          transcode:
+            app:
+              - path: /keys/node-key
+                subPathExpr: $(POD_NAME)
+                readOnly: true
       media:
         type: nfs
         server: tank.internal

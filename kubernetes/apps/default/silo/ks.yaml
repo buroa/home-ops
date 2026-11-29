@@ -75,24 +75,3 @@ spec:
     kind: ExternalArtifact
     name: silo
   targetNamespace: default
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: silo-transcoder
-spec:
-  components:
-    - ../../../../components/gpu
-  dependsOn:
-    - name: silo
-  interval: 1h
-  path: ./kubernetes/apps/default/silo/transcoder
-  postBuild:
-    substitute:
-      APP: silo-transcoder
-  prune: true
-  sourceRef:
-    kind: ExternalArtifact
-    name: silo
-  targetNamespace: default
