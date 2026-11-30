@@ -6,7 +6,7 @@ metadata:
   name: sonarr
 spec:
   components:
-    - ../../../../components/kopiur/statefulset
+    - ../../../../components/kopiur
     - ../../../../components/zeroscaler
   interval: 1h
   path: ./kubernetes/apps/default/sonarr/app

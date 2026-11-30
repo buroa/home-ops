@@ -6,7 +6,7 @@ metadata:
   name: upbrr
 spec:
   components:
-    - ../../../../components/kopiur/statefulset
+    - ../../../../components/kopiur
     - ../../../../components/zeroscaler
   dependsOn:
     - name: rook-ceph-cluster

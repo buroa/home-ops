@@ -6,7 +6,7 @@ metadata:
   name: atuin
 spec:
   components:
-    - ../../../../components/kopiur/statefulset
+    - ../../../../components/kopiur
   interval: 1h
   path: ./kubernetes/apps/default/atuin/app
   postBuild:

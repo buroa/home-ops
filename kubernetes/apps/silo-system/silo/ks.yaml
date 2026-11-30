@@ -58,7 +58,7 @@ metadata:
 spec:
   components:
     - ../../../../components/gpu
-    - ../../../../components/kopiur/statefulset
+    - ../../../../components/kopiur
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
