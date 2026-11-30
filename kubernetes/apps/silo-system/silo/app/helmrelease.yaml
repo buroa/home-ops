@@ -12,8 +12,6 @@ spec:
       ref:
         tag: 5.3.0
   interval: 1h
-  # The pre-migration backup and 20m of migrations run before the API listens, then each transcode node drains for up to 10m as it rolls
-  timeout: 90m
   values:
     controllers:
       silo:
@@ -21,15 +19,6 @@ spec:
         strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
-        pod:
-          topologySpreadConstraints:
-            - maxSkew: 1
-              topologyKey: kubernetes.io/hostname
-              whenUnsatisfiable: DoNotSchedule
-              labelSelector:
-                matchLabels:
-                  app.kubernetes.io/controller: silo
-                  app.kubernetes.io/instance: "{{ .Release.Name }}"
         containers:
           app:
             image:
@@ -105,18 +94,11 @@ spec:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
-            resources: &resources
-              claims:
-                - name: gpu
+            resources:
               requests:
                 cpu: 100m
               limits:
                 memory: 8Gi
-      transcode:
-        type: statefulset
-        replicas: 3
-        annotations:
-          reloader.stakater.com/auto: "true"
         pod:
           topologySpreadConstraints:
             - maxSkew: 1
@@ -124,10 +106,13 @@ spec:
               whenUnsatisfiable: DoNotSchedule
               labelSelector:
                 matchLabels:
-                  app.kubernetes.io/controller: transcode
+                  app.kubernetes.io/controller: silo
                   app.kubernetes.io/instance: "{{ .Release.Name }}"
-          # A stopping node drains its sessions for up to SILO_NODE_DRAIN_TIMEOUT (10m)
-          terminationGracePeriodSeconds: 660
+      transcode:
+        type: statefulset
+        replicas: 3
+        annotations:
+          reloader.stakater.com/auto: "true"
         containers:
           app:
             image:
@@ -162,15 +147,31 @@ spec:
                 spec:
                   failureThreshold: 270
             securityContext: *securityContext
-            resources: *resources
+            resources:
+              claims:
+                - name: gpu
+              requests:
+                cpu: 100m
+              limits:
+                memory: 8Gi
+        pod:
+          resourceClaims:
+            - name: gpu
+              resourceClaimTemplateName: silo-gpu
+          terminationGracePeriodSeconds: 660
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/controller: transcode
+                  app.kubernetes.io/instance: "{{ .Release.Name }}"
         statefulset:
           podManagementPolicy: Parallel
           serviceName:
             identifier: transcode
     defaultPodOptions:
-      resourceClaims:
-        - name: gpu
-          resourceClaimTemplateName: silo-gpu
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
