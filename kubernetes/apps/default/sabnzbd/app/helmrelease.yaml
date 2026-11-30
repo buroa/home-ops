@@ -56,7 +56,7 @@ spec:
               requests:
                 cpu: 100m
               limits:
-                memory: 32Gi
+                memory: 16Gi
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
