@@ -94,7 +94,9 @@ spec:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
-            resources:
+            resources: &resources
+              claims:
+                - name: gpu
               requests:
                 cpu: 100m
               limits:
@@ -147,17 +149,8 @@ spec:
                 spec:
                   failureThreshold: 270
             securityContext: *securityContext
-            resources:
-              claims:
-                - name: gpu
-              requests:
-                cpu: 100m
-              limits:
-                memory: 8Gi
+            resources: *resources
         pod:
-          resourceClaims:
-            - name: gpu
-              resourceClaimTemplateName: silo-gpu
           terminationGracePeriodSeconds: 660
           topologySpreadConstraints:
             - maxSkew: 1
@@ -172,6 +165,9 @@ spec:
           serviceName:
             identifier: transcode
     defaultPodOptions:
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: silo-gpu
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
