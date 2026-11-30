@@ -13,7 +13,7 @@ spec:
   postBuild:
     substitute:
       APP: brrpolice
-      KOPIUR_CLAIM: data
+      KOPIUR_CLAIM: data-brrpolice-0
   prune: true
   sourceRef:
     kind: ExternalArtifact
