@@ -7,7 +7,6 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./objectbucketclaim.yaml
-  - ./pdb.yaml
 configMapGenerator:
   - name: silo-configmap
     files:
