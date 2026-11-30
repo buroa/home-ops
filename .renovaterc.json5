@@ -145,11 +145,11 @@
       schedule: ["before 6am on Monday"],
     },
     {
-      description: "Silo tags each main build as build-N and ships several a day, so offer them weekly",
+      description: "Silo tags each main build as build-N and ships several a day, so offer them daily",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/silo-server/silo-server"],
       versioning: "regex:^build-(?<patch>\\d+)$",
-      schedule: ["before 6am on Monday"],
+      schedule: ["before 6am"],
     },
     // Labeling rules
     {
