@@ -58,7 +58,7 @@ metadata:
 spec:
   components:
     - ../../../../components/gpu
-    - ../../../../components/kopiur/statefulset
+    - ../../../../components/kopiur/deployment
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
@@ -68,7 +68,6 @@ spec:
   postBuild:
     substitute:
       APP: silo
-      KOPIUR_CLAIM: silo
       KOPIUR_SNAPSHOTCLASS: csi-ceph-filesystem
       KOPIUR_STAGING_ACCESSMODES: ReadOnlyMany
   prune: true
