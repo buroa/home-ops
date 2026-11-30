@@ -189,7 +189,6 @@ spec:
     persistence:
       config:
         type: persistentVolumeClaim
-        forceRename: data-silo-0
         accessMode: ReadWriteMany
         size: 100Gi
         storageClass: ceph-filesystem

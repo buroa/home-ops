@@ -64,11 +64,18 @@ spec:
       namespace: rook-ceph
     - name: silo-database
   interval: 1h
+  patches:
+    # The API replicas share one claim, which has no StatefulSet ordinal in its name
+    - patch: |
+        - op: replace
+          path: /spec/sources/0/pvc/name
+          value: silo
+      target:
+        kind: SnapshotPolicy
   path: ./kubernetes/apps/silo-system/silo/app
   postBuild:
     substitute:
       APP: silo
-      KOPIUR_CLAIM: data
       KOPIUR_SNAPSHOTCLASS: csi-ceph-filesystem
       KOPIUR_STAGING_ACCESSMODES: ReadOnlyMany
   prune: true
