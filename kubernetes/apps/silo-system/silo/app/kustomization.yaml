@@ -12,11 +12,3 @@ configMapGenerator:
       - ./resources/transcode-nodes.yaml
 generatorOptions:
   disableNameSuffixHash: true
-patches:
-  # The API replicas share one claim, which has no StatefulSet ordinal in its name
-  - patch: |
-      - op: replace
-        path: /spec/sources/0/pvc/name
-        value: silo
-    target:
-      kind: SnapshotPolicy

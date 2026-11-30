@@ -68,6 +68,7 @@ spec:
   postBuild:
     substitute:
       APP: silo
+      KOPIUR_CLAIM: silo
       KOPIUR_SNAPSHOTCLASS: csi-ceph-filesystem
       KOPIUR_STAGING_ACCESSMODES: ReadOnlyMany
   prune: true
