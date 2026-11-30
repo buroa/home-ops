@@ -126,13 +126,13 @@ spec:
           - name: envoy-external
             namespace: networking
     service:
-      silo:
+      app:
         ports:
           http:
             port: *port
           metrics:
             port: 9090
     serviceMonitor:
-      silo:
+      app:
         endpoints:
           - port: metrics
