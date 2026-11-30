@@ -6,7 +6,6 @@ resources:
   - ./backendtrafficpolicy.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
-  - ./objectbucketclaim.yaml
 configMapGenerator:
   - name: silo-configmap
     files:
