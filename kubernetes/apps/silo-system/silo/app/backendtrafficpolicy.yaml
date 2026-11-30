@@ -14,3 +14,6 @@ spec:
     type: ConsistentHash
     consistentHash:
       type: SourceIP
+  timeout:
+    http:
+      connectionIdleTimeout: 90s
