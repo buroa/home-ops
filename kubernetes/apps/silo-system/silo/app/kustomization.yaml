@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./backendtrafficpolicy.yaml
   - ./externalsecret.yaml
+  - ./grafanadashboard.yaml
   - ./helmrelease.yaml
 configMapGenerator:
   - name: silo-configmap
