@@ -7,6 +7,7 @@ metadata:
 spec:
   components:
     - ../../../../components/kopiur
+    - ../../../../components/zeroscaler
   dependsOn:
     - name: multus-networks
       namespace: kube-system
@@ -15,6 +16,7 @@ spec:
   postBuild:
     substitute:
       APP: home-assistant
+      ZEROSCALER_METRIC_JOB: zigbee_probe
   prune: true
   sourceRef:
     kind: ExternalArtifact
