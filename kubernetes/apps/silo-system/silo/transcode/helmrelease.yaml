@@ -1,0 +1,106 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: silo-transcode
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.3.0
+  interval: 1h
+  values:
+    controllers:
+      silo-transcode:
+        type: statefulset
+        replicas: 3
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/silo-server/silo-server
+              tag: build-3163@sha256:af74bfb12821307e7d09f0bc3c98280b3851a996415a2edf6e487165351b4431
+            command: ["silo"]
+            env:
+              MODE: transcode
+              POD_NAME:
+                valueFrom:
+                  fieldRef:
+                    fieldPath: metadata.name
+              PORT: &port 80
+              SILO_CORE_URL: http://silo.silo-system.svc.cluster.local
+              SILO_NODE_KEY_FILE: /keys/node-key
+              SILO_NODE_URL: http://$(POD_NAME).silo-transcode.silo-system.svc.cluster.local
+              TZ: America/Chicago
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *probes
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 270
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              claims:
+                - name: gpu
+              requests:
+                cpu: 100m
+              limits:
+                memory: 8Gi
+        pod:
+          terminationGracePeriodSeconds: 660
+        statefulset:
+          podManagementPolicy: Parallel
+    defaultPodOptions:
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: "{{ .Release.Name }}-gpu"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    persistence:
+      keys:
+        type: secret
+        name: "{{ .Release.Name }}"
+        globalMounts:
+          - path: /keys/node-key
+            subPathExpr: $(POD_NAME)
+            readOnly: true
+      media:
+        type: nfs
+        server: tank.internal
+        path: /mnt/tank/media
+        globalMounts:
+          - readOnly: true
+      tmp:
+        type: emptyDir
+    service:
+      app:
+        clusterIP: None
+        publishNotReadyAddresses: true
+        ports:
+          http:
+            port: *port
+    serviceMonitor:
+      app:
+        endpoints:
+          - port: http
