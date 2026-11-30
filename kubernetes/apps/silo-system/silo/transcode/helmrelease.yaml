@@ -65,41 +65,22 @@ spec:
                 memory: 8Gi
         pod:
           terminationGracePeriodSeconds: 660
-          topologySpreadConstraints:
-            - maxSkew: 1
-              topologyKey: kubernetes.io/hostname
-              whenUnsatisfiable: DoNotSchedule
-              labelSelector:
-                matchLabels:
-                  app.kubernetes.io/controller: silo-transcode
-                  app.kubernetes.io/instance: "{{ .Release.Name }}"
         statefulset:
           podManagementPolicy: Parallel
     defaultPodOptions:
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: silo-transcode-gpu
+          resourceClaimTemplateName: "{{ .Release.Name }}-gpu"
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-    service:
-      app:
-        clusterIP: None
-        publishNotReadyAddresses: true
-        ports:
-          http:
-            port: *port
-    serviceMonitor:
-      app:
-        endpoints:
-          - port: http
     persistence:
       keys:
         type: secret
-        name: silo-transcode
+        name: "{{ .Release.Name }}"
         globalMounts:
           - path: /keys/node-key
             subPathExpr: $(POD_NAME)
@@ -112,3 +93,14 @@ spec:
           - readOnly: true
       tmp:
         type: emptyDir
+    service:
+      app:
+        clusterIP: None
+        publishNotReadyAddresses: true
+        ports:
+          http:
+            port: *port
+    serviceMonitor:
+      app:
+        endpoints:
+          - port: http

@@ -40,7 +40,7 @@ spec:
               PORT: &port 80
               SILO_METRICS_LISTEN: 0.0.0.0:9090
               SILO_PUBLIC_URL: https://silo.k13.dev
-              SILO_TRANSCODE_NODES_FILE: /etc/silo/transcode-nodes.yaml
+              SILO_TRANSCODE_NODES_FILE: /config/transcode-nodes.yaml
               TZ: America/Chicago
             envFrom:
               - secretRef:
@@ -76,15 +76,6 @@ spec:
                 cpu: 100m
               limits:
                 memory: 8Gi
-        pod:
-          topologySpreadConstraints:
-            - maxSkew: 1
-              topologyKey: kubernetes.io/hostname
-              whenUnsatisfiable: DoNotSchedule
-              labelSelector:
-                matchLabels:
-                  app.kubernetes.io/controller: silo
-                  app.kubernetes.io/instance: "{{ .Release.Name }}"
     defaultPodOptions:
       resourceClaims:
         - name: gpu
@@ -95,31 +86,6 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-    service:
-      silo:
-        controller: silo
-        ports:
-          http:
-            port: *port
-          metrics:
-            port: 9090
-    serviceMonitor:
-      silo:
-        service:
-          identifier: silo
-        endpoints:
-          - port: metrics
-    route:
-      app:
-        hostnames:
-          - "{{ .Release.Name }}.k13.dev"
-        parentRefs:
-          - name: envoy-external
-            namespace: networking
-        rules:
-          - backendRefs:
-              - identifier: silo
-                port: *port
     persistence:
       config:
         type: persistentVolumeClaim
@@ -130,27 +96,20 @@ spec:
           apiGroup: kopiur.home-operations.com
           kind: Restore
           name: "{{ .Release.Name }}"
-        advancedMounts:
-          silo:
-            app:
-              - path: /config/silo
-      nodes:
+        globalMounts:
+          - path: /config/silo
+      config-file:
         type: configMap
-        name: silo-configmap
-        advancedMounts:
-          silo:
-            app:
-              - path: /etc/silo/transcode-nodes.yaml
-                subPath: transcode-nodes.yaml
-                readOnly: true
+        name: "{{ .Release.Name }}-configmap"
+        globalMounts:
+          - path: /config/transcode-nodes.yaml
+            subPath: transcode-nodes.yaml
+            readOnly: true
       keys:
         type: secret
         name: silo-transcode
-        advancedMounts:
-          silo:
-            app:
-              - path: /keys
-                readOnly: true
+        globalMounts:
+          - readOnly: true
       media:
         type: nfs
         server: tank.internal
@@ -159,3 +118,21 @@ spec:
           - readOnly: true
       tmp:
         type: emptyDir
+    route:
+      app:
+        hostnames:
+          - "{{ .Release.Name }}.k13.dev"
+        parentRefs:
+          - name: envoy-external
+            namespace: networking
+    service:
+      silo:
+        ports:
+          http:
+            port: *port
+          metrics:
+            port: 9090
+    serviceMonitor:
+      silo:
+        endpoints:
+          - port: metrics
