@@ -6,6 +6,13 @@ machine:
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
     rbac: true
+  # talos-logs-relay listens here on the host network.
+  logging:
+    destinations:
+      - endpoint: tcp://127.0.0.1:6050/
+        format: json_lines
+        extraTags:
+          node: {{ node }}
   token: {{ trustdinfo.token }}
 cluster:
   token: {{ secrets.bootstraptoken }}
@@ -59,6 +66,13 @@ apiVersion: v1alpha1
 kind: WatchdogTimerConfig
 device: /dev/watchdog0
 timeout: 5m
+---
+apiVersion: v1alpha1
+kind: KmsgLogConfig
+name: talos-logs-relay
+url: tcp://127.0.0.1:6050/
+extraTags:
+  node: {{ node }}
 ---
 apiVersion: v1alpha1
 kind: KernelModuleConfig
