@@ -164,10 +164,3 @@ spec:
         storageClass:
           enabled: true
           name: ceph-bucket
-        route:
-          enabled: true
-          host:
-            name: s3.k13.dev
-          parentRefs:
-            - name: envoy-external
-              namespace: networking
