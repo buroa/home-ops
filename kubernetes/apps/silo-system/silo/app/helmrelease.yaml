@@ -65,11 +65,11 @@ spec:
                 enabled: true
                 spec:
                   failureThreshold: 240
-            securityContext: &securityContext
+            securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
-            resources: &resources
+            resources:
               claims:
                 - name: gpu
               requests:
@@ -85,60 +85,6 @@ spec:
                 matchLabels:
                   app.kubernetes.io/controller: silo
                   app.kubernetes.io/instance: "{{ .Release.Name }}"
-      transcode:
-        type: statefulset
-        replicas: 3
-        annotations:
-          reloader.stakater.com/auto: "true"
-        containers:
-          app:
-            image:
-              repository: ghcr.io/silo-server/silo-server
-              tag: build-3163@sha256:af74bfb12821307e7d09f0bc3c98280b3851a996415a2edf6e487165351b4431
-            command: ["silo"]
-            env:
-              MODE: transcode
-              POD_NAME:
-                valueFrom:
-                  fieldRef:
-                    fieldPath: metadata.name
-              PORT: *port
-              SILO_CORE_URL: http://silo.silo-system.svc.cluster.local
-              SILO_NODE_KEY_FILE: /keys/node-key
-              SILO_NODE_URL: http://$(POD_NAME).silo-transcode.silo-system.svc.cluster.local
-              TZ: America/Chicago
-            probes:
-              liveness: &nodeProbe
-                enabled: true
-                custom: true
-                spec:
-                  httpGet:
-                    path: /api/v1/health
-                    port: *port
-                  periodSeconds: 30
-                  timeoutSeconds: 5
-                  failureThreshold: 5
-              readiness: *nodeProbe
-              startup:
-                enabled: true
-                spec:
-                  failureThreshold: 270
-            securityContext: *securityContext
-            resources: *resources
-        pod:
-          terminationGracePeriodSeconds: 660
-          topologySpreadConstraints:
-            - maxSkew: 1
-              topologyKey: kubernetes.io/hostname
-              whenUnsatisfiable: DoNotSchedule
-              labelSelector:
-                matchLabels:
-                  app.kubernetes.io/controller: transcode
-                  app.kubernetes.io/instance: "{{ .Release.Name }}"
-        statefulset:
-          podManagementPolicy: Parallel
-          serviceName:
-            identifier: transcode
     defaultPodOptions:
       resourceClaims:
         - name: gpu
@@ -157,24 +103,12 @@ spec:
             port: *port
           metrics:
             port: 9090
-      transcode:
-        controller: transcode
-        clusterIP: None
-        publishNotReadyAddresses: true
-        ports:
-          http:
-            port: *port
     serviceMonitor:
       silo:
         service:
           identifier: silo
         endpoints:
           - port: metrics
-      transcode:
-        service:
-          identifier: transcode
-        endpoints:
-          - port: http
     route:
       app:
         hostnames:
@@ -216,11 +150,6 @@ spec:
           silo:
             app:
               - path: /keys
-                readOnly: true
-          transcode:
-            app:
-              - path: /keys/node-key
-                subPathExpr: $(POD_NAME)
                 readOnly: true
       media:
         type: nfs
