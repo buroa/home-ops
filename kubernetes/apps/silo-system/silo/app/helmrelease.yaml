@@ -188,7 +188,15 @@ spec:
                 port: *port
     persistence:
       config:
-        existingClaim: data-silo-0
+        type: persistentVolumeClaim
+        forceRename: data-silo-0
+        accessMode: ReadWriteMany
+        size: 100Gi
+        storageClass: ceph-filesystem
+        dataSourceRef:
+          apiGroup: kopiur.home-operations.com
+          kind: Restore
+          name: "{{ .Release.Name }}"
         advancedMounts:
           silo:
             app:
