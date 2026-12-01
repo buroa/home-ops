@@ -11,3 +11,4 @@ resources:
   - ./envoy-gateway/ks.yaml
   - ./external-dns/ks.yaml
   - ./smtp-relay/ks.yaml
+  - ./tailscale-operator/ks.yaml
