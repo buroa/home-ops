@@ -138,13 +138,6 @@
       enabled: false,
     },
     {
-      description: "Postgres image rebuilds restart every database, so offer them weekly",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
-      matchUpdateTypes: ["digest"],
-      schedule: ["before 6am on Monday"],
-    },
-    {
       description: "Silo tags each main build as build-N and ships several a day, so offer them daily",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/silo-server/silo-server"],
