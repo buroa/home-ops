@@ -38,8 +38,15 @@ spec:
                     key: uri
               MODE: api
               PORT: &port 80
+              SILO_MEILISEARCH_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-search
+                    key: MEILI_MASTER_KEY
+              SILO_MEILISEARCH_URL: http://silo-search.silo-system.svc.cluster.local:7700
               SILO_METRICS_LISTEN: 0.0.0.0:9090
               SILO_PUBLIC_URL: https://silo.k13.dev
+              SILO_SEARCH_PROVIDER: meilisearch
               SILO_TRANSCODE_NODES_FILE: /config/transcode-nodes.yaml
               TZ: America/Chicago
             envFrom:
