@@ -14,6 +14,7 @@ spec:
     kind: ClusterIssuer
   privateKey:
     algorithm: ECDSA
+    size: 384
   secretName: k13-dev-tls
   usages:
     - digital signature
