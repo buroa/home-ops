@@ -10,7 +10,7 @@ spec:
     spec:
       url: oci://ghcr.io/home-operations/charts-mirror/tailscale-operator
       ref:
-        tag: 1.104.7
+        tag: 1.106.4
   interval: 1h
   values:
     oauthSecretVolume:
