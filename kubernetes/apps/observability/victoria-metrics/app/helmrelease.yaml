@@ -212,27 +212,8 @@ spec:
           - name: envoy-internal
             namespace: networking
       spec:
-        extraArgs:
-          syslog.timezone: America/Chicago
         retentionMaxDiskSpaceUsageBytes: 45GiB
         retentionPeriod: 1y
-        serviceSpec:
-          metadata:
-            name: vlsingle-syslog
-            annotations:
-              external-dns.kubernetes.io/hostname: syslog.k13.dev
-              lbipam.cilium.io/ips: 192.168.20.83
-          spec:
-            type: LoadBalancer
-            ports:
-              - name: syslog-tcp-0
-                protocol: TCP
-                port: 5140
-                targetPort: 5140
-              - name: syslog-udp-0
-                protocol: UDP
-                port: 5140
-                targetPort: 5140
         storage:
           storageClassName: ceph-block
           resources:
@@ -242,13 +223,6 @@ spec:
             apiGroup: kopiur.home-operations.com
             kind: Restore
             name: vlsingle
-        syslogSpec:
-          tcpListeners:
-            - listenPort: 5140
-              streamFields: '["hostname","app_name"]'
-          udpListeners:
-            - listenPort: 5140
-              streamFields: '["hostname","app_name"]'
     vlagent:
       enabled: true
       spec:
