@@ -1,5 +1,5 @@
 locals {
-  wifi_passwords = data.onepassword_item.unifi.section_map[""].field_map
+  wifi_passwords = data.onepassword_item.unifi.section_map["wifi"].field_map
 
   # The built-in client group every WLAN uses
   default_user_group_id = "6be2e5a5-9751-40a9-8b1c-b5200da3ce2c"
