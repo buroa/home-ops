@@ -22,6 +22,15 @@ locals {
       name    = "_dmarc.k13.dev"
       content = "\"v=DMARC1; p= reject; rua=mailto:${local.dmarc_rua}\""
     }
+    caa_iodef = {
+      type = "CAA"
+      name = "k13.dev"
+      data = {
+        flags = 0
+        tag   = "iodef"
+        value = "mailto:skre@skre.me"
+      }
+    }
   }
 }
 
@@ -31,17 +40,12 @@ resource "cloudflare_dns_record" "this" {
   zone_id = local.zone_id
   type    = each.value.type
   name    = each.value.name
-  content = each.value.content
+  content = try(each.value.content, null)
+  data    = try(each.value.data, null)
   ttl     = 1
 }
 
 import {
-  for_each = {
-    smtp2go_return = "19e673adde903c4d2a813a2e90f49efb"
-    smtp2go_dkim   = "01265344e8c5ff5bccbad0cb4e6da3a6"
-    spf            = "fe06354fc95eb343d03353bb871a5638"
-    dmarc          = "3ca3d097daa23930031ce852e449cf93"
-  }
-  to = cloudflare_dns_record.this[each.key]
-  id = "${local.zone_id}/${each.value}"
+  to = cloudflare_dns_record.this["caa_iodef"]
+  id = "${local.zone_id}/041927e5ac0e73d538c29d07eda8e09f"
 }
