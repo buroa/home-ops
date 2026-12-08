@@ -37,8 +37,6 @@ locals {
       primary-appletv = { host = 11, mac = "8c:26:aa:e5:4f:c6", ap = "primary" }
       guest-appletv   = { host = 12, mac = "8c:26:aa:de:fc:9e", ap = "office" }
 
-      # 192.168.1.20 is the factory fallback address of UniFi devices,
-      # and the controller refuses to reserve it
       family-sonos-sub   = { host = 21, mac = "c4:38:75:d5:e2:a8" }
       primary-sonos      = { host = 22, mac = "80:4a:f2:ae:b0:6e" }
       primary-bath-sonos = { host = 23, mac = "80:4a:f2:a9:71:df" }
@@ -50,6 +48,7 @@ locals {
       xbox       = { host = 10, mac = "20:16:42:2f:42:63" }
       family-tv  = { host = 11, mac = "34:19:4d:3d:99:d8", ap = "family" }
       primary-tv = { host = 12, mac = "34:e6:e6:cb:f7:56", ap = "primary" }
+      guest-tv   = { host = 13, mac = "c0:23:8d:74:d6:1e", ap = "office" }
 
       entry-camera  = { host = 20, mac = "90:41:b2:38:50:d2", ap = "family" }
       server-camera = { host = 21, mac = "90:41:b2:38:4e:08", ap = "office" }
