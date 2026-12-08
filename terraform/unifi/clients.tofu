@@ -70,7 +70,7 @@ locals {
       washer       = { host = 33, mac = "30:34:db:27:40:4a", ap = "office" }
       dryer        = { host = 34, mac = "30:34:db:68:35:6e", ap = "office" }
       ice-maker    = { host = 35, mac = "fc:b9:7e:5f:cd:0d", ap = "family" }
-      printer      = { host = 36, mac = "08:f9:7e:54:20:b0" }
+      printer      = { host = 36, mac = "08:f9:7e:54:20:b0", ap = "office" }
       kettle       = { host = 37, mac = "8c:4b:14:9d:18:f8", ap = "family" }
 
       thermostat   = { host = 50, mac = "3c:31:74:df:bc:d6", ap = "family" }
