@@ -1,9 +1,10 @@
 locals {
+  # LOCAL and TRUSTED stay in the built-in Internal zone, which allows traffic between its networks
+  internal = ["local", "trusted"]
+
   zones = {
-    Management = ["local"]
-    Trusted    = ["trusted"]
-    Servers    = ["servers", "services"]
-    IoT        = ["iot"]
+    Servers = ["servers", "services"]
+    IoT     = ["iot"]
   }
 
   # UniFi's defaults for a custom zone: it may reach External and Gateway, the gateway may
@@ -14,11 +15,10 @@ locals {
 
   # Source zone => zones it may open connections to. Replies are always allowed back.
   allow = {
-    Management = ["Trusted", "Servers", "IoT"]
-    Trusted    = ["Management", "Servers", "IoT"]
+    Internal = ["Servers", "IoT"]
     # Servers to Servers covers traffic routed between SERVERS and SERVICES
     Servers = ["Servers", "IoT"]
-    Vpn     = ["Management", "Trusted", "Servers", "IoT"]
+    Vpn     = ["Servers", "IoT"]
   }
 
   # The only gateway services IoT devices may use
@@ -42,21 +42,16 @@ resource "unifi_firewall_zone" "this" {
   network_ids = sort([for network in each.value : unifi_network.this[network].id])
 }
 
-# The built-in zone every network starts in. It is emptied only after the zones above hold the networks.
 resource "unifi_firewall_zone" "internal" {
   name        = "Internal"
-  network_ids = []
+  network_ids = sort([for network in local.internal : unifi_network.this[network].id])
 
-  depends_on = [unifi_firewall_zone.this]
-}
-
-moved {
-  from = unifi_firewall_zone.this["Internal"]
-  to   = unifi_firewall_zone.internal
+  # A network changes zone only after the policies for its new zone exist
+  depends_on = [unifi_firewall_zone.this, unifi_firewall_policy.allow]
 }
 
 data "unifi_firewall_zone" "builtin" {
-  for_each = toset(["External", "Gateway", "Vpn"])
+  for_each = toset(["External", "Gateway", "Internal", "Vpn"])
 
   name = each.key
 }
