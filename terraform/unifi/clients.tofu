@@ -40,8 +40,8 @@ locals {
       family-sonos-sub   = { host = 21, mac = "c4:38:75:d5:e2:a8" }
       primary-sonos      = { host = 22, mac = "80:4a:f2:ae:b0:6e" }
       primary-bath-sonos = { host = 23, mac = "80:4a:f2:a9:71:df" }
-      portable-sonos     = { host = 24, mac = "c4:38:75:cd:e3:96" }
-      family-sonos       = { host = 25, mac = "74:ca:60:40:00:fc" }
+      family-sonos       = { host = 24, mac = "74:ca:60:40:00:fc" }
+      portable-sonos     = { host = 25, mac = "c4:38:75:cd:e3:96" }
     }
 
     iot = {
