@@ -3,7 +3,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: external-dns-cloudflare
+  name: cloudflare-tunnel
 spec:
   chart:
     kind: OCIRepository
@@ -14,60 +14,68 @@ spec:
   interval: 1h
   values:
     controllers:
-      external-dns-cloudflare:
+      cloudflare-tunnel:
+        replicas: 2
+        strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
           app:
             image:
-              repository: registry.k8s.io/external-dns/external-dns
-              tag: v0.24.0@sha256:a80a146d2540fa138565e404f0625157271071a06093021f27ae19d8316d10f9
+              repository: mirror.gcr.io/cloudflare/cloudflared
+              tag: 2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
             args:
-              - --cloudflare-dns-records-per-page=1000
-              - --cloudflare-proxied
-              - --domain-filter=k13.dev
-              - --events
-              - --gateway-name=envoy-external
-              - --interval=1m
-              - --log-format=text
-              - --log-level=info
-              - --policy=sync
-              - --provider=cloudflare
-              - --registry=txt
-              - --source=gateway-httproute
-              - --txt-owner-id=k8s
-              - --txt-prefix=k8s.%{record_type}-
-              - --zone-id-filter=$(CF_ZONE_ID)
+              - tunnel
+              - run
+            env:
+              NO_AUTOUPDATE: true
+              TUNNEL_METRICS: 0.0.0.0:80
+              TUNNEL_POST_QUANTUM: true
+              TUNNEL_TRANSPORT_PROTOCOL: quic
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
             probes:
-              liveness: &probes
+              liveness:
                 enabled: true
                 custom: true
                 spec:
                   httpGet:
-                    path: /healthz
-                    port: &port 7979
+                    path: /healthcheck
+                    port: &port 80
                   timeoutSeconds: 5
-              readiness: *probes
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /ready
+                    port: *port
+                  timeoutSeconds: 5
+                  failureThreshold: 5
             resources:
               requests:
                 cpu: 10m
               limits:
-                memory: 64Mi
+                memory: 256Mi
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
-        serviceAccount:
-          name: external-dns-cloudflare
     defaultPodOptions:
-      automountServiceAccountToken: true
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
+    persistence:
+      config:
+        type: configMap
+        name: "{{ .Release.Name }}-configmap"
+        globalMounts:
+          - path: /etc/cloudflared/config.yaml
+            subPath: config.yaml
+            readOnly: true
     service:
       app:
         ports:

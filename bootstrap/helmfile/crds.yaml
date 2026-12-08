@@ -21,6 +21,9 @@ helmDefaults:
     - --no-hooks
 
 releases:
+  - name: cloudflare-dns
+    namespace: networking
+
   - name: envoy-gateway
     namespace: networking
 

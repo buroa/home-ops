@@ -1,0 +1,53 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app unifi-dns
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://registry.k8s.io/external-dns/charts/external-dns
+      ref:
+        tag: 1.24.0
+  interval: 1h
+  values:
+    fullnameOverride: *app
+    provider:
+      name: webhook
+      webhook:
+        image:
+          repository: ghcr.io/home-operations/external-dns-unifi-webhook
+          tag: 0.11.0@sha256:663442f116d7b45546782bdf7ace50d05ac15cc630c7236d443d69593845e992
+        env:
+          - name: UNIFI_HOST
+            value: https://unifi.internal
+          - name: UNIFI_API_KEY
+            valueFrom:
+              secretKeyRef:
+                name: &secret unifi-dns-secret
+                key: UNIFI_API_KEY
+        readinessProbe:
+          httpGet:
+            path: /readyz
+          initialDelaySeconds: 10
+        resources: &resources
+          requests:
+            cpu: 10m
+          limits:
+            memory: 64Mi
+    triggerLoopOnEvent: true
+    policy: sync
+    sources:
+      - gateway-httproute
+      - service
+    txtOwnerId: k8s
+    txtPrefix: k8s.%{record_type}-
+    domainFilters:
+      - k13.dev
+    resources: *resources
+    serviceMonitor:
+      enabled: true
+    podAnnotations:
+      secret.reloader.stakater.com/reload: *secret

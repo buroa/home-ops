@@ -3,14 +3,14 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
-  name: external-dns-cloudflare
+  name: unifi-dns
 spec:
   groups:
-    - name: external-dns-cloudflare.rules
+    - name: unifi-dns.rules
       rules:
-        - alert: ExternalDNSCloudflareStale
+        - alert: ExternalDNSUnifiStale
           expr: |-
-            time() - external_dns_controller_last_sync_timestamp_seconds{job="external-dns-cloudflare"} > 60
+            time() - external_dns_controller_last_sync_timestamp_seconds{job="unifi-dns"} > 60
           for: 5m
           annotations:
             summary: >-

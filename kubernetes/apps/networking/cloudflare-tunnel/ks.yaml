@@ -3,12 +3,17 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: cloudflared
+  name: cloudflare-tunnel
 spec:
   interval: 1h
-  path: ./kubernetes/apps/networking/cloudflared/app
+  path: ./kubernetes/apps/networking/cloudflare-tunnel/app
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cloudflare-tunnel-id-secret
+        optional: true
   prune: true
   sourceRef:
     kind: ExternalArtifact
-    name: cloudflared
+    name: cloudflare-tunnel
   targetNamespace: networking

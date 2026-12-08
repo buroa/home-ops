@@ -7,8 +7,9 @@ components:
   - ../../components/alerts
 resources:
   - ./namespace.yaml
-  - ./cloudflared/ks.yaml
+  - ./cloudflare-dns/ks.yaml
+  - ./cloudflare-tunnel/ks.yaml
   - ./envoy-gateway/ks.yaml
-  - ./external-dns/ks.yaml
   - ./smtp-relay/ks.yaml
   - ./tailscale-operator/ks.yaml
+  - ./unifi-dns/ks.yaml
