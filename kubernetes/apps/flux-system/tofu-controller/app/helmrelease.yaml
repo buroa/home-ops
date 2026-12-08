@@ -13,6 +13,8 @@ spec:
       url: oci://ghcr.io/flux-iac/charts/tofu-controller
   interval: 1h
   values:
+    featureGates:
+      externalArtifact: true
     metrics:
       enabled: true
       serviceMonitor:

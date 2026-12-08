@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/source.extensions.fluxcd.io/artifactgenerator_v1beta1.json
+apiVersion: source.extensions.fluxcd.io/v1beta1
+kind: ArtifactGenerator
+metadata:
+  name: terraform
+spec:
+  sources:
+    - alias: repo
+      kind: GitRepository
+      name: flux-system
+  pathPattern: "@repo/terraform/{module}"
+  artifacts:
+    - name: "terraform-{module}"
+      originRevision: "@repo"
+      copy:
+        - from: "@repo/terraform/{module}/**"
+          to: "@artifact/"
