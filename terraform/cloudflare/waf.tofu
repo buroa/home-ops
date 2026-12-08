@@ -1,9 +1,4 @@
 locals {
-  allowed_countries = join(" ", formatlist("\"%s\"", ["US", "CA", "GB", "AU", "NZ"]))
-
-  # GitHub (36459) and Microsoft (8075), which hosts GitHub Actions and webhooks
-  github_asns = join(" ", [36459, 8075])
-
   managed_rulesets = {
     exposed_credentials = "c2e184081120413c86c3ab7e14069605"
     cloudflare_managed  = "efb7b8c949ac4650a09736fc376e9aee"
@@ -21,19 +16,7 @@ resource "cloudflare_ruleset" "waf_custom" {
     {
       ref         = "block_countries"
       description = "Block countries outside Five Eyes"
-      expression  = "(not ip.src.country in {${local.allowed_countries}})"
-      action      = "block"
-    },
-    {
-      ref         = "flux_webhook_github_only"
-      description = "flux-webhook.k13.dev: GitHub networks only"
-      expression  = "(http.host eq \"flux-webhook.k13.dev\" and not ip.src.asnum in {${local.github_asns}} and not (starts_with(http.user_agent, \"Gatus/\") and http.request.uri.path eq \"/hook/\"))"
-      action      = "block"
-    },
-    {
-      ref         = "kritika_hooks_github_only"
-      description = "kritika.k13.dev: GitHub networks only on /hooks/"
-      expression  = "(http.host eq \"kritika.k13.dev\" and starts_with(http.request.uri.path, \"/hooks/\") and not ip.src.asnum in {${local.github_asns}})"
+      expression  = "(not ip.src.country in {\"US\" \"CA\" \"GB\" \"AU\" \"NZ\"})"
       action      = "block"
     },
   ]
@@ -76,7 +59,9 @@ resource "cloudflare_ruleset" "waf_managed" {
         version = "latest"
         overrides = {
           categories = [
-            for level in [2, 3, 4] : { category = "paranoia-level-${level}", enabled = false }
+            { category = "paranoia-level-2", enabled = false },
+            { category = "paranoia-level-3", enabled = false },
+            { category = "paranoia-level-4", enabled = false },
           ]
         }
       }

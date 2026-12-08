@@ -8,8 +8,15 @@ resource "cloudflare_ruleset" "ratelimit" {
     {
       ref         = "silo_login"
       description = "silo.k13.dev: limit login attempts"
-      expression  = "(http.host eq \"silo.k13.dev\" and http.request.method eq \"POST\" and http.request.uri.path eq \"/api/v2/auth/login\")"
       action      = "block"
+
+      expression = trimspace(<<-EOT
+        http.host eq "silo.k13.dev"
+        and http.request.method eq "POST"
+        and http.request.uri.path eq "/api/v2/auth/login"
+      EOT
+      )
+
       ratelimit = {
         characteristics     = ["cf.colo.id", "ip.src"]
         period              = 60

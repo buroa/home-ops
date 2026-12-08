@@ -20,10 +20,11 @@ data "onepassword_item" "cloudflare" {
   title = "cloudflare"
 }
 
-provider "cloudflare" {
-  api_token = data.onepassword_item.cloudflare.section_map[""].field_map["CLOUDFLARE_API_TOKEN"].value
+locals {
+  secrets = data.onepassword_item.cloudflare.section_map[""].field_map
+  zone_id = nonsensitive(local.secrets["CLOUDFLARE_ZONE_ID"].value)
 }
 
-locals {
-  zone_id = nonsensitive(data.onepassword_item.cloudflare.section_map[""].field_map["CLOUDFLARE_ZONE_ID"].value)
+provider "cloudflare" {
+  api_token = local.secrets["CLOUDFLARE_API_TOKEN"].value
 }

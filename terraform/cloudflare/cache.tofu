@@ -8,8 +8,14 @@ resource "cloudflare_ruleset" "cache" {
     {
       ref         = "silo_artwork"
       description = "silo.k13.dev: cache artwork for a year"
-      expression  = "(http.host eq \"silo.k13.dev\" and starts_with(http.request.uri.path, \"/api/v2/artwork/\"))"
       action      = "set_cache_settings"
+
+      expression = trimspace(<<-EOT
+        http.host eq "silo.k13.dev"
+        and starts_with(http.request.uri.path, "/api/v2/artwork/")
+      EOT
+      )
+
       action_parameters = {
         cache = true
         cache_key = {

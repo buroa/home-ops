@@ -11,7 +11,11 @@ resource "cloudflare_ruleset" "compression" {
       expression  = "true"
       action      = "compress_response"
       action_parameters = {
-        algorithms = [for name in ["zstd", "brotli", "gzip"] : { name = name }]
+        algorithms = [
+          { name = "zstd" },
+          { name = "brotli" },
+          { name = "gzip" },
+        ]
       }
     },
   ]
