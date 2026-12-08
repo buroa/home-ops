@@ -1,5 +1,4 @@
 locals {
-  # time.cloudflare.com, handed to every DHCP client
   ntp_servers = ["162.159.200.1", "162.159.200.123"]
 
   networks = {
@@ -16,7 +15,6 @@ locals {
     servers = {
       vlan   = 10
       subnet = "192.168.10.1/24"
-      # Nodes PXE boot from tank
       dhcp = {
         start = "192.168.10.100"
         stop  = "192.168.10.199"
@@ -26,7 +24,6 @@ locals {
         }
       }
     }
-    # Cilium LoadBalancer addresses, announced over BGP, so no DHCP
     services = {
       vlan        = 20
       subnet      = "192.168.20.1/24"
@@ -57,10 +54,8 @@ resource "unifi_network" "this" {
   domain_name   = try(each.value.domain_name, null)
   multicast_dns = try(each.value.mdns, false)
 
-  # The firewall zones do the isolating
   network_isolation = false
 
-  # Only the gateway may answer DHCP on a network
   dhcp_guarding = !can(each.value.dhcp) ? null : {
     enabled = true
     servers = [cidrhost(each.value.subnet, 1)]

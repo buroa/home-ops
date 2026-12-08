@@ -1,15 +1,5 @@
-# Every /24 uses the same layout:
-#   .2-.4     reserved
-#   .5-.9     infrastructure
-#   .10-.99   reservations, in blocks of ten by device class
-#   .100-.199 DHCP pool
-#   .200-.254 addresses set on the device itself
-#
-# The key is the hostname: the name shown in UniFi and the local DNS record under .internal.
-# Set ap to lock a wireless client to one access point.
 locals {
   clients = {
-    # UniFi's own devices
     local = {
       usw-aggregation = { host = 5, mac = "8c:30:66:f0:ba:e5" }
       usw-poe         = { host = 6, mac = "90:41:b2:48:6c:58" }
@@ -30,8 +20,6 @@ locals {
       m1 = { host = 11, mac = "58:47:ca:7f:d4:32" }
       m2 = { host = 12, mac = "58:47:ca:7f:d4:56" }
 
-      # Talos cannot PXE boot over the bond, so each node boots from a third NIC,
-      # then disables it
       m0-pxe = { host = 13, mac = "58:47:ca:7f:e4:f7" }
       m1-pxe = { host = 14, mac = "58:47:ca:7f:d4:33" }
       m2-pxe = { host = 15, mac = "58:47:ca:7f:d4:57" }

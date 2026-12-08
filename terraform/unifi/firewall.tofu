@@ -1,5 +1,4 @@
 locals {
-  # LOCAL and TRUSTED stay in the built-in Internal zone, which allows traffic between its networks
   internal = ["local", "trusted"]
 
   zones = {
@@ -7,26 +6,18 @@ locals {
     IoT     = ["iot"]
   }
 
-  # UniFi's defaults for a custom zone: it may reach External and Gateway, the gateway may
-  # reach it, and everything else is blocked, including traffic inside the zone.
-  #
-  # A BLOCK policy must match new connections only. User policies are evaluated before
-  # UniFi's generated reply rules, so a block on every state also drops reply traffic.
-
-  # Source zone => zones it may open connections to. Replies are always allowed back.
   allow = {
     Internal = ["Servers", "IoT"]
-    # Servers to Servers covers traffic routed between SERVERS and SERVICES
-    Servers = ["Servers", "IoT"]
-    Vpn     = ["Servers", "IoT"]
+    Servers  = ["Servers", "IoT"]
+    Vpn      = ["Servers", "IoT"]
   }
 
-  # The only gateway services IoT devices may use
   iot_gateway_services = {
     DNS  = { protocol = "tcp_udp", port = "53" }
     DHCP = { protocol = "udp", port = "67" }
     NTP  = { protocol = "udp", port = "123" }
     mDNS = { protocol = "udp", port = "5353" }
+    ICMP = { protocol = "icmp" }
   }
 
   zone_ids = merge(
@@ -95,14 +86,13 @@ resource "unifi_firewall_policy" "iot_gateway" {
   destination = {
     zone_id            = local.zone_ids["Gateway"]
     matching_target    = "ANY"
-    port_matching_type = "SPECIFIC"
-    port               = each.value.port
+    port_matching_type = can(each.value.port) ? "SPECIFIC" : "ANY"
+    port               = try(each.value.port, null)
   }
 }
 
-# The Protect cameras stream to and are managed by the gateway
 resource "unifi_firewall_policy" "iot_gateway_cameras" {
-  name     = "Allow Cameras to Gateway"
+  name     = "Allow IoT to Gateway Cameras"
   action   = "ALLOW"
   protocol = "all"
 
@@ -120,28 +110,13 @@ resource "unifi_firewall_policy" "iot_gateway_cameras" {
   }
 }
 
-resource "unifi_firewall_policy" "iot_gateway_icmp" {
-  name     = "Allow IoT to Gateway ICMP"
-  action   = "ALLOW"
-  protocol = "icmp"
-
-  source = {
-    zone_id         = local.zone_ids["IoT"]
-    matching_target = "ANY"
-  }
-  destination = {
-    zone_id         = local.zone_ids["Gateway"]
-    matching_target = "ANY"
-  }
-}
-
 resource "unifi_firewall_policy" "iot_gateway_block" {
-  name     = "Block IoT to Gateway"
-  action   = "BLOCK"
-  protocol = "all"
-  logging  = true
+  name        = "Block IoT to Gateway"
+  description = "New connections only, so replies to the gateway still pass"
+  action      = "BLOCK"
+  protocol    = "all"
+  logging     = true
 
-  # New connections only, so replies to connections the gateway opens still pass
   connection_state_type = "CUSTOM"
   connection_states     = ["NEW"]
 
@@ -158,12 +133,11 @@ resource "unifi_firewall_policy" "iot_gateway_block" {
   depends_on = [
     unifi_firewall_policy.iot_gateway,
     unifi_firewall_policy.iot_gateway_cameras,
-    unifi_firewall_policy.iot_gateway_icmp,
   ]
 }
 
-resource "unifi_firewall_policy" "allow_icmp" {
-  name       = "Allow ICMP"
+resource "unifi_firewall_policy" "external_gateway_icmp" {
+  name       = "Allow External to Gateway ICMP"
   action     = "ALLOW"
   protocol   = "icmp"
   ip_version = "IPV4"
@@ -176,4 +150,14 @@ resource "unifi_firewall_policy" "allow_icmp" {
     zone_id         = local.zone_ids["Gateway"]
     matching_target = "ANY"
   }
+}
+
+moved {
+  from = unifi_firewall_policy.iot_gateway_icmp
+  to   = unifi_firewall_policy.iot_gateway["ICMP"]
+}
+
+moved {
+  from = unifi_firewall_policy.allow_icmp
+  to   = unifi_firewall_policy.external_gateway_icmp
 }

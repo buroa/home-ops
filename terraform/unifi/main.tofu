@@ -24,6 +24,5 @@ provider "unifi" {
   api_url = "https://unifi.internal"
   api_key = data.onepassword_item.unifi.section_map[""].field_map["UNIFI_API_KEY"].value
 
-  # The controller serves a self-signed certificate
   allow_insecure = true
 }
