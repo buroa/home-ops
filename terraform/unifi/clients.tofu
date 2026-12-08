@@ -74,11 +74,11 @@ locals {
       kettle       = { host = 37, mac = "8c:4b:14:9d:18:f8", ap = "family" }
 
       thermostat   = { host = 50, mac = "3c:31:74:df:bc:d6", ap = "family" }
-      garage-door  = { host = 51, mac = "cc:6a:10:c6:5a:b6" }
+      garage-door  = { host = 51, mac = "cc:6a:10:c6:5a:b6", ap = "garage" }
       water-heater = { host = 52, mac = "04:78:63:32:3d:a8", ap = "office" }
 
-      tesla         = { host = 60, mac = "0c:29:8f:cf:a2:9e" }
-      tesla-charger = { host = 61, mac = "90:e6:43:0c:96:38" }
+      tesla         = { host = 60, mac = "0c:29:8f:cf:a2:9e", ap = "garage" }
+      tesla-charger = { host = 61, mac = "90:e6:43:0c:96:38", ap = "garage" }
     }
   }
 
