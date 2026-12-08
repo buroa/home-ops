@@ -10,22 +10,22 @@ locals {
     IoT        = ["iot"]
   }
 
+  # UniFi's defaults for a custom zone: it may reach External and Gateway, the gateway may
+  # reach it, and everything else is blocked, including traffic inside the zone.
+
   # Source zone => zones it may open connections to. Replies are always allowed back.
   allow = {
-    Management = ["External", "Gateway", "Trusted", "Servers", "IoT"]
-    Trusted    = ["External", "Gateway", "Management", "Servers", "IoT"]
+    Management = ["Trusted", "Servers", "IoT"]
+    Trusted    = ["Management", "Servers", "IoT"]
     # Servers to Servers covers traffic routed between SERVERS and SERVICES
-    Servers = ["External", "Gateway", "Servers", "IoT"]
-    IoT     = ["External"]
+    Servers = ["Servers", "IoT"]
     Vpn     = ["Management", "Trusted", "Servers", "IoT"]
-    Gateway = ["Management", "Trusted", "Servers", "IoT"]
   }
 
-  # Source zone => zones it may not open connections to. Matches are logged.
+  # Already blocked by default. Declared so that matches are logged.
   block = {
     Servers = ["Management", "Trusted"]
     IoT     = ["Management", "Trusted", "Servers"]
-    Hotspot = ["Management", "Trusted", "Servers", "IoT"]
   }
 
   # The only gateway services IoT devices may use
@@ -108,10 +108,9 @@ resource "unifi_firewall_policy" "block" {
 resource "unifi_firewall_policy" "iot_gateway" {
   for_each = local.iot_gateway_services
 
-  name                 = "Allow IoT to Gateway ${each.key}"
-  action               = "ALLOW"
-  protocol             = each.value.protocol
-  create_allow_respond = true
+  name     = "Allow IoT to Gateway ${each.key}"
+  action   = "ALLOW"
+  protocol = each.value.protocol
 
   source = {
     zone_id         = local.zone_ids["IoT"]
@@ -127,10 +126,9 @@ resource "unifi_firewall_policy" "iot_gateway" {
 
 # The Protect cameras stream to and are managed by the gateway
 resource "unifi_firewall_policy" "iot_gateway_cameras" {
-  name                 = "Allow Cameras to Gateway"
-  action               = "ALLOW"
-  protocol             = "all"
-  create_allow_respond = true
+  name     = "Allow Cameras to Gateway"
+  action   = "ALLOW"
+  protocol = "all"
 
   source = {
     zone_id         = local.zone_ids["IoT"]
