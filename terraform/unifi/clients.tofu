@@ -41,7 +41,7 @@ locals {
       primary-sonos      = { host = 22, mac = "80:4a:f2:ae:b0:6e" }
       primary-bath-sonos = { host = 23, mac = "80:4a:f2:a9:71:df" }
       family-sonos       = { host = 24, mac = "74:ca:60:40:00:fc" }
-      portable-sonos     = { host = 25, mac = "c4:38:75:cd:e3:96" }
+      portable-sonos     = { host = 26, mac = "c4:38:75:cd:e3:96" }
     }
 
     iot = {
