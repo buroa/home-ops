@@ -24,7 +24,7 @@ locals {
     servers = {
       tank              = { host = 5, mac = "a2:8d:d9:23:7b:d3" }
       ups               = { host = 6, mac = "00:c0:b7:96:c0:1b" }
-      zigbee-controller = { host = 7, mac = "fc:e8:c0:f8:6d:cb" }
+      zigbee-controller = { host = 9, mac = "fc:e8:c0:f8:6d:cb" }
 
       m0 = { host = 10, mac = "58:47:ca:7f:e4:f6" }
       m1 = { host = 11, mac = "58:47:ca:7f:d4:32" }
@@ -38,7 +38,7 @@ locals {
       m0-kvm    = { host = 20, mac = "30:52:53:04:9b:cf" }
       m1-kvm    = { host = 21, mac = "30:52:53:0c:6d:29" }
       m2-kvm    = { host = 22, mac = "30:52:53:00:fc:b1" }
-      tank-ipmi = { host = 23, mac = "9c:6b:00:e2:35:d6" }
+      tank-ipmi = { host = 25, mac = "9c:6b:00:e2:35:d6" }
 
       dev = { host = 30, mac = "00:a0:98:17:a9:1c" }
     }
