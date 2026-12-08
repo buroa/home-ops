@@ -151,13 +151,3 @@ resource "unifi_firewall_policy" "external_gateway_icmp" {
     matching_target = "ANY"
   }
 }
-
-moved {
-  from = unifi_firewall_policy.iot_gateway_icmp
-  to   = unifi_firewall_policy.iot_gateway["ICMP"]
-}
-
-moved {
-  from = unifi_firewall_policy.allow_icmp
-  to   = unifi_firewall_policy.external_gateway_icmp
-}
