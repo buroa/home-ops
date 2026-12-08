@@ -58,8 +58,8 @@ locals {
 
     iot = {
       xbox       = { host = 10, mac = "20:16:42:2f:42:63" }
-      family-tv  = { host = 11, mac = "34:19:4d:3d:99:d8" }
-      primary-tv = { host = 12, mac = "34:e6:e6:cb:f7:56" }
+      family-tv  = { host = 11, mac = "34:19:4d:3d:99:d8", ap = "family" }
+      primary-tv = { host = 12, mac = "34:e6:e6:cb:f7:56", ap = "primary" }
 
       entry-camera  = { host = 20, mac = "90:41:b2:38:50:d2", ap = "family" }
       server-camera = { host = 21, mac = "90:41:b2:38:4e:08", ap = "office" }
