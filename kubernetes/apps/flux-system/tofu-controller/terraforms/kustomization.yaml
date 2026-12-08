@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./artifactgenerator.yaml
   - ./cloudflare.yaml
+  - ./unifi.yaml
