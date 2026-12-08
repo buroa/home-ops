@@ -5,7 +5,7 @@ kind: Terraform
 metadata:
   name: unifi
 spec:
-  approvePlan: plan-latest-124f1adcf1
+  approvePlan: plan-latest-23d9680f3b
   backendConfig:
     customConfiguration: |
       backend "s3" {
