@@ -6,6 +6,7 @@
 #   .200-.254 addresses set on the device itself
 #
 # The key is the hostname: the name shown in UniFi and the local DNS record under .internal.
+# Set ap to lock a wireless client to one access point.
 locals {
   clients = {
     # UniFi's own devices
@@ -44,14 +45,15 @@ locals {
 
     trusted = {
       family-appletv  = { host = 10, mac = "60:65:25:f2:aa:1c" }
-      primary-appletv = { host = 11, mac = "8c:26:aa:e5:4f:c6" }
-      guest-appletv   = { host = 12, mac = "8c:26:aa:de:fc:9e" }
+      primary-appletv = { host = 11, mac = "8c:26:aa:e5:4f:c6", ap = "primary" }
+      guest-appletv   = { host = 12, mac = "8c:26:aa:de:fc:9e", ap = "office" }
 
-      family-sonos       = { host = 20, mac = "74:ca:60:40:00:fc" }
+      # 192.168.1.20 is the factory fallback address of UniFi devices, and the controller refuses to reserve it
       family-sonos-sub   = { host = 21, mac = "c4:38:75:d5:e2:a8" }
       primary-sonos      = { host = 22, mac = "80:4a:f2:ae:b0:6e" }
       primary-bath-sonos = { host = 23, mac = "80:4a:f2:a9:71:df" }
       portable-sonos     = { host = 24, mac = "c4:38:75:cd:e3:96" }
+      family-sonos       = { host = 25, mac = "74:ca:60:40:00:fc" }
     }
 
     iot = {
@@ -59,21 +61,21 @@ locals {
       family-tv  = { host = 11, mac = "34:19:4d:3d:99:d8" }
       primary-tv = { host = 12, mac = "34:e6:e6:cb:f7:56" }
 
-      entry-camera  = { host = 20, mac = "90:41:b2:38:50:d2" }
-      server-camera = { host = 21, mac = "90:41:b2:38:4e:08" }
+      entry-camera  = { host = 20, mac = "90:41:b2:38:50:d2", ap = "family" }
+      server-camera = { host = 21, mac = "90:41:b2:38:4e:08", ap = "office" }
 
-      refrigerator = { host = 30, mac = "68:a4:0e:76:f0:85" }
-      dishwasher   = { host = 31, mac = "38:b4:d3:88:bb:c6" }
-      oven         = { host = 32, mac = "88:e7:12:44:02:2e" }
-      washer       = { host = 33, mac = "30:34:db:27:40:4a" }
-      dryer        = { host = 34, mac = "30:34:db:68:35:6e" }
-      ice-maker    = { host = 35, mac = "fc:b9:7e:5f:cd:0d" }
+      refrigerator = { host = 30, mac = "68:a4:0e:76:f0:85", ap = "family" }
+      dishwasher   = { host = 31, mac = "38:b4:d3:88:bb:c6", ap = "family" }
+      oven         = { host = 32, mac = "88:e7:12:44:02:2e", ap = "family" }
+      washer       = { host = 33, mac = "30:34:db:27:40:4a", ap = "office" }
+      dryer        = { host = 34, mac = "30:34:db:68:35:6e", ap = "office" }
+      ice-maker    = { host = 35, mac = "fc:b9:7e:5f:cd:0d", ap = "family" }
       printer      = { host = 36, mac = "08:f9:7e:54:20:b0" }
-      kettle       = { host = 37, mac = "8c:4b:14:9d:18:f8" }
+      kettle       = { host = 37, mac = "8c:4b:14:9d:18:f8", ap = "family" }
 
-      thermostat   = { host = 50, mac = "3c:31:74:df:bc:d6" }
+      thermostat   = { host = 50, mac = "3c:31:74:df:bc:d6", ap = "family" }
       garage-door  = { host = 51, mac = "cc:6a:10:c6:5a:b6" }
-      water-heater = { host = 52, mac = "04:78:63:32:3d:a8" }
+      water-heater = { host = 52, mac = "04:78:63:32:3d:a8", ap = "office" }
 
       tesla         = { host = 60, mac = "0c:29:8f:cf:a2:9e" }
       tesla-charger = { host = 61, mac = "90:e6:43:0c:96:38" }
@@ -95,4 +97,5 @@ resource "unifi_client" "this" {
   fixed_ip            = cidrhost(local.networks[each.value.network].subnet, each.value.host)
   fixed_ip_network_id = unifi_network.this[each.value.network].id
   local_dns_record    = "${each.key}.internal"
+  fixed_ap_mac        = try(local.clients.local["${each.value.ap}-ap"].mac, null)
 }
