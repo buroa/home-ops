@@ -72,6 +72,11 @@ releases:
     namespace: external-secrets
     needs:
       - cert-manager/cert-manager
+
+  - name: onepassword-connect
+    namespace: external-secrets
+    needs:
+      - external-secrets/external-secrets
     hooks:
       - # Wait for CRDs to be available
         command: kubectl
@@ -98,7 +103,7 @@ releases:
   - name: flux-operator
     namespace: flux-system
     needs:
-      - external-secrets/external-secrets
+      - external-secrets/onepassword-connect
 
   - name: flux-instance
     namespace: flux-system
