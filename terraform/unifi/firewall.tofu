@@ -8,6 +8,9 @@ locals {
 
   # UniFi's defaults for a custom zone: it may reach External and Gateway, the gateway may
   # reach it, and everything else is blocked, including traffic inside the zone.
+  #
+  # A BLOCK policy must match new connections only. User policies are evaluated before
+  # UniFi's generated reply rules, so a block on every state also drops reply traffic.
 
   # Source zone => zones it may open connections to. Replies are always allowed back.
   allow = {
@@ -16,12 +19,6 @@ locals {
     # Servers to Servers covers traffic routed between SERVERS and SERVICES
     Servers = ["Servers", "IoT"]
     Vpn     = ["Management", "Trusted", "Servers", "IoT"]
-  }
-
-  # Already blocked by default. Declared so that matches are logged.
-  block = {
-    Servers = ["Management", "Trusted"]
-    IoT     = ["Management", "Trusted", "Servers"]
   }
 
   # The only gateway services IoT devices may use
@@ -75,28 +72,6 @@ resource "unifi_firewall_policy" "allow" {
   action               = "ALLOW"
   protocol             = "all"
   create_allow_respond = true
-
-  source = {
-    zone_id         = local.zone_ids[each.value.source]
-    matching_target = "ANY"
-  }
-  destination = {
-    zone_id         = local.zone_ids[each.value.destination]
-    matching_target = "ANY"
-  }
-}
-
-resource "unifi_firewall_policy" "block" {
-  for_each = merge([
-    for source, destinations in local.block : {
-      for destination in destinations : "${source} to ${destination}" => { source = source, destination = destination }
-    }
-  ]...)
-
-  name     = "Block ${each.key}"
-  action   = "BLOCK"
-  protocol = "all"
-  logging  = true
 
   source = {
     zone_id         = local.zone_ids[each.value.source]
@@ -164,6 +139,10 @@ resource "unifi_firewall_policy" "iot_gateway_block" {
   action   = "BLOCK"
   protocol = "all"
   logging  = true
+
+  # New connections only, so replies to connections the gateway opens still pass
+  connection_state_type = "CUSTOM"
+  connection_states     = ["NEW"]
 
   source = {
     zone_id         = local.zone_ids["IoT"]
