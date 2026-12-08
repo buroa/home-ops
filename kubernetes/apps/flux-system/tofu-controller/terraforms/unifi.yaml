@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/infra.contrib.fluxcd.io/terraform_v1alpha2.json
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: unifi
+spec:
+  backendConfig:
+    customConfiguration: |
+      backend "s3" {
+        bucket = "terraform"
+        key    = "unifi.tfstate"
+        region = "us-east-1"
+        endpoints = {
+          s3 = "http://tank.internal:9000"
+        }
+        skip_credentials_validation = true
+        skip_metadata_api_check     = true
+        skip_region_validation      = true
+        skip_requesting_account_id  = true
+        use_lockfile                = true
+        use_path_style              = true
+      }
+  backendConfigsFrom:
+    - kind: Secret
+      name: terraform-backend-secret
+  interval: 12h
+  path: ./
+  runnerPodTemplate:
+    spec:
+      envFrom:
+        - secretRef:
+            name: terraform-secret
+  sourceRef:
+    kind: ExternalArtifact
+    name: terraform-unifi
