@@ -44,8 +44,3 @@ resource "cloudflare_dns_record" "this" {
   data    = try(each.value.data, null)
   ttl     = 1
 }
-
-import {
-  to = cloudflare_dns_record.this["caa_iodef"]
-  id = "${local.zone_id}/041927e5ac0e73d538c29d07eda8e09f"
-}
