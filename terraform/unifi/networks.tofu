@@ -1,25 +1,22 @@
 locals {
-  ntp_servers = ["162.159.200.1", "162.159.200.123"]
-
   networks = {
     local = {
-      subnet        = "192.168.0.1/24"
-      dhcp          = { start = "192.168.0.100", stop = "192.168.0.199" }
-      dhcp_guarding = { enabled = true, servers = ["192.168.0.1"] }
+      subnet = "192.168.0.1/24"
+      dhcp   = { start = "192.168.0.100", stop = "192.168.0.199" }
     }
     trusted = {
       vlan   = 2
       subnet = "192.168.1.1/24"
       mdns   = true
-      dhcp   = { start = "192.168.1.100", stop = "192.168.1.199", leasetime = "24h0m0s", ntp = local.ntp_servers }
+      dhcp   = { start = "192.168.1.100", stop = "192.168.1.199", leasetime = "24h0m0s" }
     }
     servers = {
       vlan   = 10
       subnet = "192.168.10.1/24"
       # Nodes PXE boot from tank
-      dhcp = { start = "192.168.10.100", stop = "192.168.10.199", ntp = local.ntp_servers, boot = { server = cidrhost("192.168.10.1/24", local.clients.servers.tank.host), filename = "snp.efi" } }
+      dhcp = { start = "192.168.10.100", stop = "192.168.10.199", boot = { server = cidrhost("192.168.10.1/24", local.clients.servers.tank.host), filename = "snp.efi" } }
     }
-    # Cilium LoadBalancer addresses, announced over L2, so no DHCP
+    # Cilium LoadBalancer addresses, announced over BGP, so no DHCP
     services = {
       vlan        = 20
       subnet      = "192.168.20.1/24"
@@ -50,7 +47,11 @@ resource "unifi_network" "this" {
   domain_name   = try(each.value.domain_name, null)
   multicast_dns = try(each.value.mdns, false)
 
-  dhcp_guarding = try(each.value.dhcp_guarding, null)
+  # Only the gateway may answer DHCP on a network
+  dhcp_guarding = !can(each.value.dhcp) ? null : {
+    enabled = true
+    servers = [cidrhost(each.value.subnet, 1)]
+  }
 
   dhcp_server = !can(each.value.dhcp) ? null : {
     enabled     = true
@@ -63,9 +64,9 @@ resource "unifi_network" "this" {
       server   = each.value.dhcp.boot.server
       filename = each.value.dhcp.boot.filename
     }
-    ntp = !can(each.value.dhcp.ntp) ? null : {
-      enabled = true
-      servers = each.value.dhcp.ntp
+    # Clients get the default NTP servers
+    ntp = {
+      enabled = false
     }
   }
 }
