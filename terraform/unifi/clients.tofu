@@ -37,11 +37,11 @@ locals {
       primary-appletv = { host = 11, mac = "8c:26:aa:e5:4f:c6", ap = "primary" }
       guest-appletv   = { host = 12, mac = "8c:26:aa:de:fc:9e", ap = "office" }
 
+      primary-bath-sonos = { host = 24, mac = "80:4a:f2:a9:71:df" }
+      portable-sonos     = { host = 26, mac = "c4:38:75:cd:e3:96" }
+      family-sonos       = { host = 27, mac = "74:ca:60:40:00:fc" }
       family-sonos-sub   = { host = 28, mac = "c4:38:75:d5:e2:a8" }
       primary-sonos      = { host = 29, mac = "80:4a:f2:ae:b0:6e" }
-      primary-bath-sonos = { host = 30, mac = "80:4a:f2:a9:71:df" }
-      family-sonos       = { host = 27, mac = "74:ca:60:40:00:fc" }
-      portable-sonos     = { host = 25, mac = "c4:38:75:cd:e3:96" }
     }
 
     iot = {
