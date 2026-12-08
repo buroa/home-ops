@@ -1,8 +1,4 @@
 locals {
-  # Rollout switch. While false, the zones and policies exist but every network stays in
-  # Internal, so nothing is filtered. Set it to true to move the networks into their zones.
-  segmented = false
-
   zones = {
     Management = ["local"]
     Trusted    = ["trusted"]
@@ -43,16 +39,23 @@ locals {
 }
 
 resource "unifi_firewall_zone" "this" {
-  for_each = merge(
-    { for name, networks in local.zones : name => local.segmented ? networks : [] },
-    {
-      Internal = local.segmented ? [] : flatten(values(local.zones))
-      Hotspot  = ["guest"]
-    },
-  )
+  for_each = merge(local.zones, { Hotspot = ["guest"] })
 
   name        = each.key
   network_ids = sort([for network in each.value : unifi_network.this[network].id])
+}
+
+# The built-in zone every network starts in. It is emptied only after the zones above hold the networks.
+resource "unifi_firewall_zone" "internal" {
+  name        = "Internal"
+  network_ids = []
+
+  depends_on = [unifi_firewall_zone.this]
+}
+
+moved {
+  from = unifi_firewall_zone.this["Internal"]
+  to   = unifi_firewall_zone.internal
 }
 
 data "unifi_firewall_zone" "builtin" {
