@@ -16,8 +16,43 @@ resource "cloudflare_ruleset" "waf_custom" {
     {
       ref         = "block_countries"
       description = "Block countries outside Five Eyes"
-      expression  = "(not ip.src.country in {\"US\" \"CA\" \"GB\" \"AU\" \"NZ\"})"
       action      = "block"
+
+      expression = trimspace(<<-EOT
+        not ip.src.country in {"US" "CA" "GB" "AU" "NZ"}
+      EOT
+      )
+    },
+    {
+      ref         = "webhook_signature"
+      description = "Webhooks: require the GitHub signature, except on the /hook/ health check"
+      action      = "block"
+
+      expression = trimspace(<<-EOT
+        not has_key(http.request.headers, "x-hub-signature-256")
+        and (
+          (http.host eq "flux-webhook.k13.dev" and http.request.uri.path ne "/hook/")
+          or (http.host eq "kritika.k13.dev" and starts_with(http.request.uri.path, "/hooks/"))
+        )
+      EOT
+      )
+    },
+    {
+      ref         = "silo_leaked_password"
+      description = "silo.k13.dev: challenge logins that use a breached password"
+      action      = "managed_challenge"
+
+      expression = trimspace(<<-EOT
+        http.host eq "silo.k13.dev"
+        and cf.waf.credential_check.password_leaked
+      EOT
+      )
+    },
+    {
+      ref         = "attack_score"
+      description = "Block requests the WAF scores as an attack"
+      action      = "block"
+      expression  = "cf.waf.score le 20"
     },
   ]
 }
@@ -32,8 +67,9 @@ resource "cloudflare_ruleset" "waf_managed" {
     {
       ref         = "exposed_credentials"
       description = "Cloudflare Exposed Credentials Check"
-      expression  = "true"
       action      = "execute"
+      expression  = "true"
+
       action_parameters = {
         id      = local.managed_rulesets.exposed_credentials
         version = "latest"
@@ -42,8 +78,9 @@ resource "cloudflare_ruleset" "waf_managed" {
     {
       ref         = "cloudflare_managed"
       description = "Cloudflare Managed Ruleset"
-      expression  = "true"
       action      = "execute"
+      expression  = "true"
+
       action_parameters = {
         id      = local.managed_rulesets.cloudflare_managed
         version = "latest"
@@ -52,8 +89,9 @@ resource "cloudflare_ruleset" "waf_managed" {
     {
       ref         = "owasp_core"
       description = "Cloudflare OWASP Core Ruleset: paranoia level 1"
-      expression  = "true"
       action      = "execute"
+      expression  = "true"
+
       action_parameters = {
         id      = local.managed_rulesets.owasp_core
         version = "latest"
@@ -67,4 +105,22 @@ resource "cloudflare_ruleset" "waf_managed" {
       }
     },
   ]
+}
+
+resource "cloudflare_leaked_credential_check" "this" {
+  zone_id = local.zone_id
+  enabled = true
+}
+
+resource "cloudflare_leaked_credential_check_rule" "silo" {
+  zone_id  = local.zone_id
+  username = "lookup_json_string(http.request.body.raw, \"username\")"
+  password = "lookup_json_string(http.request.body.raw, \"password\")"
+}
+
+resource "cloudflare_bot_management" "this" {
+  zone_id = local.zone_id
+
+  ai_bots_protection    = "block"
+  is_robots_txt_managed = true
 }

@@ -24,5 +24,19 @@ resource "cloudflare_ruleset" "ratelimit" {
         mitigation_timeout  = 600
       }
     },
+    {
+      ref         = "auth_failures"
+      description = "Block clients that get 40 responses of 401 or 403 in a minute"
+      action      = "block"
+      expression  = "true"
+
+      ratelimit = {
+        characteristics     = ["cf.colo.id", "ip.src"]
+        counting_expression = "http.response.code in {401 403}"
+        period              = 60
+        requests_per_period = 40
+        mitigation_timeout  = 600
+      }
+    },
   ]
 }

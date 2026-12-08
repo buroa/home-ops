@@ -8,8 +8,9 @@ resource "cloudflare_ruleset" "compression" {
     {
       ref         = "zstd"
       description = "Prefer zstd, then brotli, then gzip"
-      expression  = "true"
       action      = "compress_response"
+      expression  = "true"
+
       action_parameters = {
         algorithms = [
           { name = "zstd" },
