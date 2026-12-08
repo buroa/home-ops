@@ -30,7 +30,8 @@ locals {
       m1 = { host = 11, mac = "58:47:ca:7f:d4:32" }
       m2 = { host = 12, mac = "58:47:ca:7f:d4:56" }
 
-      # Talos cannot PXE boot over the bond, so each node boots from a third NIC and then disables it
+      # Talos cannot PXE boot over the bond, so each node boots from a third NIC,
+      # then disables it
       m0-pxe = { host = 13, mac = "58:47:ca:7f:e4:f7" }
       m1-pxe = { host = 14, mac = "58:47:ca:7f:d4:33" }
       m2-pxe = { host = 15, mac = "58:47:ca:7f:d4:57" }
@@ -48,7 +49,8 @@ locals {
       primary-appletv = { host = 11, mac = "8c:26:aa:e5:4f:c6", ap = "primary" }
       guest-appletv   = { host = 12, mac = "8c:26:aa:de:fc:9e", ap = "office" }
 
-      # 192.168.1.20 is the factory fallback address of UniFi devices, and the controller refuses to reserve it
+      # 192.168.1.20 is the factory fallback address of UniFi devices,
+      # and the controller refuses to reserve it
       family-sonos-sub   = { host = 21, mac = "c4:38:75:d5:e2:a8" }
       primary-sonos      = { host = 22, mac = "80:4a:f2:ae:b0:6e" }
       primary-bath-sonos = { host = 23, mac = "80:4a:f2:a9:71:df" }

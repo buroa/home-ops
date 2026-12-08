@@ -59,7 +59,10 @@ data "unifi_firewall_zone" "builtin" {
 resource "unifi_firewall_policy" "allow" {
   for_each = merge([
     for source, destinations in local.allow : {
-      for destination in destinations : "${source} to ${destination}" => { source = source, destination = destination }
+      for destination in destinations : "${source} to ${destination}" => {
+        source      = source
+        destination = destination
+      }
     }
   ]...)
 
@@ -106,7 +109,10 @@ resource "unifi_firewall_policy" "iot_gateway_cameras" {
   source = {
     zone_id         = local.zone_ids["IoT"]
     matching_target = "CLIENT"
-    client_macs     = [for camera in ["entry-camera", "server-camera"] : local.clients.iot[camera].mac]
+    client_macs = [
+      local.clients.iot["entry-camera"].mac,
+      local.clients.iot["server-camera"].mac,
+    ]
   }
   destination = {
     zone_id         = local.zone_ids["Gateway"]
