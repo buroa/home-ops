@@ -38,13 +38,13 @@ resource "cloudflare_ruleset" "waf_custom" {
       )
     },
     {
-      ref         = "silo_leaked_password"
-      description = "silo.k13.dev: challenge logins that use a breached password"
-      action      = "managed_challenge"
+      ref         = "id_api_key"
+      description = "id.k13.dev: block API key requests from the internet"
+      action      = "block"
 
       expression = trimspace(<<-EOT
-        http.host eq "silo.k13.dev"
-        and cf.waf.credential_check.password_leaked
+        http.host eq "id.k13.dev"
+        and has_key(http.request.headers, "x-api-key")
       EOT
       )
     },
@@ -110,12 +110,6 @@ resource "cloudflare_ruleset" "waf_managed" {
 resource "cloudflare_leaked_credential_check" "this" {
   zone_id = local.zone_id
   enabled = true
-}
-
-resource "cloudflare_leaked_credential_check_rule" "silo" {
-  zone_id  = local.zone_id
-  username = "lookup_json_string(http.request.body.raw, \"username\")"
-  password = "lookup_json_string(http.request.body.raw, \"password\")"
 }
 
 resource "cloudflare_bot_management" "this" {
