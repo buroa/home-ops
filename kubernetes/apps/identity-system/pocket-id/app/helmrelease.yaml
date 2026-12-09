@@ -31,6 +31,7 @@ spec:
                   secretKeyRef:
                     name: pocket-id-postgres-app
                     key: uri
+              EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED: true
               EMAIL_VERIFICATION: required
               FILE_BACKEND: database
               OTEL_EXPORTER_PROMETHEUS_HOST: 0.0.0.0
