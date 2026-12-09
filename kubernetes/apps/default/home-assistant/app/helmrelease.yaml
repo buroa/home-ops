@@ -88,7 +88,6 @@ spec:
     route:
       app:
         hostnames:
-          - "{{ .Release.Name }}.k13.dev"
           - hass.k13.dev
         parentRefs:
           - name: envoy-internal

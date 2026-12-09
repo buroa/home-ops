@@ -86,9 +86,9 @@ spec:
       app:
         annotations:
           gatus.home-operations.com/endpoint: |-
+            conditions: ["[STATUS] == 204"]
             path: /healthz
         hostnames:
-          - "{{ .Release.Name }}.k13.dev"
           - id.k13.dev
         parentRefs:
           - name: envoy-external
