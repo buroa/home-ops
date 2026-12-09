@@ -36,8 +36,13 @@ spec:
               OTEL_EXPORTER_PROMETHEUS_PORT: &metricsPort 8080
               OTEL_METRICS_EXPORTER: prometheus
               PORT: &port 80
+              SMTP_FROM: id@k13.dev
+              SMTP_HOST: smtp-relay.networking.svc.cluster.local
+              SMTP_PORT: 25
+              SMTP_TLS: none
               TRUST_PROXY: 10.244.0.0/16
               TZ: America/Chicago
+              UI_CONFIG_DISABLED: true
             envFrom:
               - secretRef:
                   name: pocket-id-secret
