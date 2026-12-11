@@ -4,6 +4,7 @@ locals {
   zones = {
     Servers = ["servers", "services"]
     IoT     = ["iot"]
+    Guest   = []
   }
 
   allow = {
@@ -12,13 +13,15 @@ locals {
     Vpn      = ["Servers", "IoT"]
   }
 
-  iot_gateway_services = {
+  gateway_services = {
     DNS  = { protocol = "tcp_udp", port = "53" }
     DHCP = { protocol = "udp", port = "67" }
     NTP  = { protocol = "udp", port = "123" }
     mDNS = { protocol = "udp", port = "5353" }
     ICMP = { protocol = "icmp" }
   }
+
+  gateway_zones = ["IoT", "Guest"]
 
   zone_ids = merge(
     { for name, zone in unifi_firewall_zone.this : name => zone.id },
@@ -72,42 +75,29 @@ resource "unifi_firewall_policy" "allow" {
   }
 }
 
-resource "unifi_firewall_policy" "hotspot_envoy_external" {
-  name                 = "Allow Hotspot to Envoy External"
-  description          = "Split DNS sends public hostnames to this address on every network"
-  action               = "ALLOW"
-  protocol             = "tcp_udp"
-  create_allow_respond = true
+resource "unifi_firewall_policy" "gateway" {
+  for_each = merge([
+    for zone in local.gateway_zones : {
+      for name, service in local.gateway_services : "${zone} to Gateway ${name}" => {
+        zone    = zone
+        service = service
+      }
+    }
+  ]...)
 
-  source = {
-    zone_id         = local.zone_ids["Hotspot"]
-    matching_target = "ANY"
-  }
-  destination = {
-    zone_id            = local.zone_ids["Servers"]
-    matching_target    = "IP"
-    ips                = [local.services.envoy-external]
-    port_matching_type = "SPECIFIC"
-    port               = "80,443"
-  }
-}
-
-resource "unifi_firewall_policy" "iot_gateway" {
-  for_each = local.iot_gateway_services
-
-  name     = "Allow IoT to Gateway ${each.key}"
+  name     = "Allow ${each.key}"
   action   = "ALLOW"
-  protocol = each.value.protocol
+  protocol = each.value.service.protocol
 
   source = {
-    zone_id         = local.zone_ids["IoT"]
+    zone_id         = local.zone_ids[each.value.zone]
     matching_target = "ANY"
   }
   destination = {
     zone_id            = local.zone_ids["Gateway"]
     matching_target    = "ANY"
-    port_matching_type = can(each.value.port) ? "SPECIFIC" : "ANY"
-    port               = try(each.value.port, null)
+    port_matching_type = can(each.value.service.port) ? "SPECIFIC" : "ANY"
+    port               = try(each.value.service.port, null)
   }
 }
 
@@ -130,8 +120,10 @@ resource "unifi_firewall_policy" "iot_gateway_cameras" {
   }
 }
 
-resource "unifi_firewall_policy" "iot_gateway_block" {
-  name        = "Block IoT to Gateway"
+resource "unifi_firewall_policy" "gateway_block" {
+  for_each = toset(local.gateway_zones)
+
+  name        = "Block ${each.key} to Gateway"
   description = "New connections only, so replies to the gateway still pass"
   action      = "BLOCK"
   protocol    = "all"
@@ -141,7 +133,7 @@ resource "unifi_firewall_policy" "iot_gateway_block" {
   connection_states     = ["NEW"]
 
   source = {
-    zone_id         = local.zone_ids["IoT"]
+    zone_id         = local.zone_ids[each.key]
     matching_target = "ANY"
   }
   destination = {
@@ -151,9 +143,29 @@ resource "unifi_firewall_policy" "iot_gateway_block" {
 
   # UniFi orders policies by creation, so the block must be created after the allows it follows
   depends_on = [
-    unifi_firewall_policy.iot_gateway,
+    unifi_firewall_policy.gateway,
     unifi_firewall_policy.iot_gateway_cameras,
   ]
+}
+
+resource "unifi_firewall_policy" "guest_envoy_external" {
+  name                 = "Allow Guest to Envoy External"
+  description          = "Split DNS sends public hostnames to this address on every network"
+  action               = "ALLOW"
+  protocol             = "tcp_udp"
+  create_allow_respond = true
+
+  source = {
+    zone_id         = local.zone_ids["Guest"]
+    matching_target = "ANY"
+  }
+  destination = {
+    zone_id            = local.zone_ids["Servers"]
+    matching_target    = "IP"
+    ips                = [local.services.envoy-external]
+    port_matching_type = "SPECIFIC"
+    port               = "80,443"
+  }
 }
 
 resource "unifi_firewall_policy" "external_gateway_icmp" {
@@ -170,4 +182,34 @@ resource "unifi_firewall_policy" "external_gateway_icmp" {
     zone_id         = local.zone_ids["Gateway"]
     matching_target = "ANY"
   }
+}
+
+moved {
+  from = unifi_firewall_policy.iot_gateway["DNS"]
+  to   = unifi_firewall_policy.gateway["IoT to Gateway DNS"]
+}
+
+moved {
+  from = unifi_firewall_policy.iot_gateway["DHCP"]
+  to   = unifi_firewall_policy.gateway["IoT to Gateway DHCP"]
+}
+
+moved {
+  from = unifi_firewall_policy.iot_gateway["NTP"]
+  to   = unifi_firewall_policy.gateway["IoT to Gateway NTP"]
+}
+
+moved {
+  from = unifi_firewall_policy.iot_gateway["mDNS"]
+  to   = unifi_firewall_policy.gateway["IoT to Gateway mDNS"]
+}
+
+moved {
+  from = unifi_firewall_policy.iot_gateway["ICMP"]
+  to   = unifi_firewall_policy.gateway["IoT to Gateway ICMP"]
+}
+
+moved {
+  from = unifi_firewall_policy.iot_gateway_block
+  to   = unifi_firewall_policy.gateway_block["IoT"]
 }
