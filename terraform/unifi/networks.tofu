@@ -3,7 +3,8 @@ locals {
 
   # Assigned by Cilium, so each address must match its lbipam.cilium.io/ips annotation
   services = {
-    qbittorrent = "192.168.20.82"
+    envoy-external = "192.168.20.80"
+    qbittorrent    = "192.168.20.82"
   }
 
   networks = {
