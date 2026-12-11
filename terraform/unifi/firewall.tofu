@@ -4,7 +4,7 @@ locals {
   zones = {
     Servers = ["servers", "services"]
     IoT     = ["iot"]
-    Guest   = []
+    Guest   = ["guest"]
   }
 
   allow = {
@@ -30,7 +30,7 @@ locals {
 }
 
 resource "unifi_firewall_zone" "this" {
-  for_each = merge(local.zones, { Hotspot = ["guest"] })
+  for_each = local.zones
 
   name        = each.key
   network_ids = sort([for network in each.value : unifi_network.this[network].id])
@@ -185,31 +185,14 @@ resource "unifi_firewall_policy" "external_gateway_icmp" {
 }
 
 moved {
-  from = unifi_firewall_policy.iot_gateway["DNS"]
-  to   = unifi_firewall_policy.gateway["IoT to Gateway DNS"]
+  from = unifi_firewall_zone.this["Hotspot"]
+  to   = unifi_firewall_zone.hotspot
 }
 
-moved {
-  from = unifi_firewall_policy.iot_gateway["DHCP"]
-  to   = unifi_firewall_policy.gateway["IoT to Gateway DHCP"]
-}
+removed {
+  from = unifi_firewall_zone.hotspot
 
-moved {
-  from = unifi_firewall_policy.iot_gateway["NTP"]
-  to   = unifi_firewall_policy.gateway["IoT to Gateway NTP"]
-}
-
-moved {
-  from = unifi_firewall_policy.iot_gateway["mDNS"]
-  to   = unifi_firewall_policy.gateway["IoT to Gateway mDNS"]
-}
-
-moved {
-  from = unifi_firewall_policy.iot_gateway["ICMP"]
-  to   = unifi_firewall_policy.gateway["IoT to Gateway ICMP"]
-}
-
-moved {
-  from = unifi_firewall_policy.iot_gateway_block
-  to   = unifi_firewall_policy.gateway_block["IoT"]
+  lifecycle {
+    destroy = false
+  }
 }
