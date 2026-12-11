@@ -183,16 +183,3 @@ resource "unifi_firewall_policy" "external_gateway_icmp" {
     matching_target = "ANY"
   }
 }
-
-moved {
-  from = unifi_firewall_zone.this["Hotspot"]
-  to   = unifi_firewall_zone.hotspot
-}
-
-removed {
-  from = unifi_firewall_zone.hotspot
-
-  lifecycle {
-    destroy = false
-  }
-}
