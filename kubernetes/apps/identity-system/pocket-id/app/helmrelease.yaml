@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: ghcr.io/pocket-id/pocket-id
-              tag: v2.19.3-distroless@sha256:6a0045a89b80fa6624c091786e7be132a4dde880ca64727a6b019c056b091982
+              tag: v3.0.0@sha256:1245337d448f53626d7dad60babd8971360ffc1feef7950a49664b6ba69d7002
             env:
               ALLOW_INSECURE_CALLBACK_URLS: false
               ANALYTICS_DISABLED: true
@@ -31,13 +31,13 @@ spec:
                   secretKeyRef:
                     name: pocket-id-postgres-app
                     key: uri
-              EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED: true
               EMAIL_VERIFICATION: required
               FILE_BACKEND: database
               OTEL_EXPORTER_PROMETHEUS_HOST: 0.0.0.0
               OTEL_EXPORTER_PROMETHEUS_PORT: &metricsPort 8080
               OTEL_METRICS_EXPORTER: prometheus
               PORT: &port 80
+              SMTP_ENABLED: true
               SMTP_FROM: id@k13.dev
               SMTP_HOST: smtp-relay.networking.svc.cluster.local
               SMTP_PORT: 25
@@ -82,6 +82,18 @@ spec:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
+    persistence:
+      tmpfs:
+        type: emptyDir
+        advancedMounts:
+          pocket-id:
+            app:
+              - path: /app/cache
+                subPath: cache
+              - path: /app/data
+                subPath: data
+              - path: /tmp
+                subPath: tmp
     route:
       app:
         annotations:

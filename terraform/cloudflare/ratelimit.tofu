@@ -34,7 +34,7 @@ resource "cloudflare_ruleset" "ratelimit" {
         and http.request.method eq "POST"
         and (
           http.request.uri.path eq "/api/webauthn/login/finish"
-          or starts_with(http.request.uri.path, "/api/one-time-access-token/")
+          or starts_with(http.request.uri.path, "/api/one-time-access-token")
         )
       EOT
       )
