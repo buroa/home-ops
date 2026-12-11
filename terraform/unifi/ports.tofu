@@ -1,7 +1,7 @@
 locals {
   port_forwards = {
     "Xbox"        = { ip = unifi_client.this["xbox"].fixed_ip, port = "3074", protocol = "tcp_udp" }
-    "qBittorrent" = { ip = "192.168.20.82", port = "50413", protocol = "tcp" }
+    "qBittorrent" = { ip = local.services.qbittorrent, port = "50413", protocol = "tcp" }
   }
 }
 

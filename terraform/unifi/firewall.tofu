@@ -72,6 +72,26 @@ resource "unifi_firewall_policy" "allow" {
   }
 }
 
+resource "unifi_firewall_policy" "hotspot_envoy_external" {
+  name                 = "Allow Hotspot to Envoy External"
+  description          = "Split DNS sends public hostnames to this address on every network"
+  action               = "ALLOW"
+  protocol             = "tcp_udp"
+  create_allow_respond = true
+
+  source = {
+    zone_id         = local.zone_ids["Hotspot"]
+    matching_target = "ANY"
+  }
+  destination = {
+    zone_id            = local.zone_ids["Servers"]
+    matching_target    = "IP"
+    ips                = [local.services.envoy-external]
+    port_matching_type = "SPECIFIC"
+    port               = "80,443"
+  }
+}
+
 resource "unifi_firewall_policy" "iot_gateway" {
   for_each = local.iot_gateway_services
 
