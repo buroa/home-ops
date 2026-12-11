@@ -42,9 +42,10 @@ locals {
       dhcp   = { start = "192.168.30.100", stop = "192.168.30.199" }
     }
     guest = {
-      vlan   = 40
-      subnet = "192.168.40.1/24"
-      dhcp   = { start = "192.168.40.100", stop = "192.168.40.199", leasetime = "4h0m0s" }
+      vlan    = 40
+      subnet  = "192.168.40.1/24"
+      purpose = "guest"
+      dhcp    = { start = "192.168.40.100", stop = "192.168.40.199", leasetime = "4h0m0s" }
     }
   }
 }
@@ -53,7 +54,7 @@ resource "unifi_network" "this" {
   for_each = local.networks
 
   name          = upper(each.key)
-  purpose       = "corporate"
+  purpose       = try(each.value.purpose, "corporate")
   vlan          = try(each.value.vlan, null)
   subnet        = each.value.subnet
   domain_name   = try(each.value.domain_name, null)
