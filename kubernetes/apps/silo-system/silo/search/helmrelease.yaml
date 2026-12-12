@@ -22,12 +22,13 @@ spec:
           app:
             image:
               repository: mirror.gcr.io/getmeili/meilisearch
-              tag: v1.54.0@sha256:0bf32debcbfa8ba4e418679025f4935884972171513c92f0584689ff994a61df
+              tag: v1.60.1@sha256:886ac790377daf1aa13a837c59591bd763c3d4917c22e098fa86d684dfdba9e3
             env:
               MEILI_ENV: production
               MEILI_HTTP_ADDR: 0.0.0.0:7700
               MEILI_MAX_INDEXING_THREADS: 4
               MEILI_NO_ANALYTICS: true
+              MEILI_UPGRADE_DB: true
               TZ: America/Chicago
             envFrom:
               - secretRef:
