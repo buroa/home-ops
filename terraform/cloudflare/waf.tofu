@@ -14,14 +14,10 @@ resource "cloudflare_ruleset" "waf_custom" {
 
   rules = [
     {
-      ref         = "block_countries"
-      description = "Block countries outside Five Eyes"
+      ref         = "open_proxies"
+      description = "Block Cloudflare's list of open proxies"
       action      = "block"
-
-      expression = trimspace(<<-EOT
-        not ip.src.country in {"US" "CA" "GB" "AU" "NZ"}
-      EOT
-      )
+      expression  = "ip.src in $cf.open_proxies"
     },
     {
       ref         = "webhook_signature"
@@ -53,6 +49,20 @@ resource "cloudflare_ruleset" "waf_custom" {
       description = "Block requests the WAF scores as an attack"
       action      = "block"
       expression  = "cf.waf.score le 20"
+    },
+    {
+      ref         = "silo_skip_bot_fight"
+      description = "silo.k13.dev: skip Super Bot Fight Mode, which scores Roku clients as bots"
+      action      = "skip"
+      expression  = "http.host eq \"silo.k13.dev\""
+
+      action_parameters = {
+        phases = ["http_request_sbfm"]
+      }
+
+      logging = {
+        enabled = false
+      }
     },
   ]
 }
@@ -115,6 +125,7 @@ resource "cloudflare_leaked_credential_check" "this" {
 resource "cloudflare_bot_management" "this" {
   zone_id = local.zone_id
 
-  ai_bots_protection    = "block"
-  is_robots_txt_managed = true
+  ai_bots_protection        = "block"
+  is_robots_txt_managed     = true
+  sbfm_definitely_automated = "block"
 }
