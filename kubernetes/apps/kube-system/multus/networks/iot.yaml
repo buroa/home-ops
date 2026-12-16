@@ -17,13 +17,14 @@ spec:
           "ipam": {
             "type": "static",
             "routes": [
-              {"dst": "0.0.0.0/0", "gw": "192.168.30.1"}
+              {"dst": "0.0.0.0/0", "gw": "192.168.30.1", "table": 100},
+              {"dst": "192.168.30.0/24", "table": 100}
             ]
           }
         },
         {
           "type": "sbr",
-          "addSourceHints": true
+          "table": 100
         }
       ]
     }
