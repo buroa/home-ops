@@ -26,7 +26,7 @@ spec:
             env:
               SABNZBD__PORT: &port 80
               SABNZBD__HOST_WHITELIST_ENTRIES: sab.k13.dev
-              SABNZBD__VERIFY_XFF_HEADER: "1"
+              SABNZBD__VERIFY_XFF_HEADER: 1
               TZ: America/Chicago
             envFrom:
               - secretRef:
