@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: matter-server
+spec:
+  components:
+    - ../../../../components/kopiur
+  dependsOn:
+    - name: multus-networks
+      namespace: kube-system
+  interval: 1h
+  path: ./kubernetes/apps/default/matter-server/app
+  postBuild:
+    substitute:
+      APP: matter-server
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: matter-server
+  targetNamespace: default
