@@ -185,8 +185,3 @@ resource "unifi_firewall_policy" "external_gateway_icmp" {
     matching_target = "ANY"
   }
 }
-
-moved {
-  from = unifi_firewall_policy.guest_envoy_external
-  to   = unifi_firewall_policy.envoy_external["Guest"]
-}
