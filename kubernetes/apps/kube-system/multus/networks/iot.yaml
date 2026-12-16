@@ -22,7 +22,8 @@ spec:
           }
         },
         {
-          "type": "sbr"
+          "type": "sbr",
+          "addSourceHints": true
         }
       ]
     }
