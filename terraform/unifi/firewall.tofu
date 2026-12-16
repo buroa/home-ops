@@ -148,15 +148,17 @@ resource "unifi_firewall_policy" "gateway_block" {
   ]
 }
 
-resource "unifi_firewall_policy" "guest_envoy_external" {
-  name                 = "Allow Guest to Envoy External"
+resource "unifi_firewall_policy" "envoy_external" {
+  for_each = toset(["IoT", "Guest"])
+
+  name                 = "Allow ${each.key} to Envoy External"
   description          = "Split DNS sends public hostnames to this address on every network"
   action               = "ALLOW"
   protocol             = "tcp_udp"
   create_allow_respond = true
 
   source = {
-    zone_id         = local.zone_ids["Guest"]
+    zone_id         = local.zone_ids[each.key]
     matching_target = "ANY"
   }
   destination = {
@@ -182,4 +184,9 @@ resource "unifi_firewall_policy" "external_gateway_icmp" {
     zone_id         = local.zone_ids["Gateway"]
     matching_target = "ANY"
   }
+}
+
+moved {
+  from = unifi_firewall_policy.guest_envoy_external
+  to   = unifi_firewall_policy.envoy_external["Guest"]
 }

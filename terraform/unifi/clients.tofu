@@ -32,23 +32,15 @@ locals {
       dev = { host = 30, mac = "00:a0:98:17:a9:1c" }
     }
 
-    trusted = {
-      family-appletv  = { host = 10, mac = "60:65:25:f2:aa:1c" }
-      primary-appletv = { host = 11, mac = "8c:26:aa:e5:4f:c6", ap = "primary" }
-      guest-appletv   = { host = 12, mac = "8c:26:aa:de:fc:9e", ap = "office" }
-
-      family-sonos       = { host = 21, mac = "74:ca:60:40:00:fc" }
-      family-sonos-sub   = { host = 22, mac = "c4:38:75:d5:e2:a8" }
-      primary-sonos      = { host = 23, mac = "80:4a:f2:ae:b0:6e" }
-      primary-bath-sonos = { host = 24, mac = "80:4a:f2:a9:71:df" }
-      portable-sonos     = { host = 25, mac = "c4:38:75:cd:e3:96" }
-    }
-
     iot = {
       xbox       = { host = 10, mac = "20:16:42:2f:42:63" }
       family-tv  = { host = 11, mac = "34:19:4d:3d:99:d8", ap = "family" }
       primary-tv = { host = 12, mac = "34:e6:e6:cb:f7:56", ap = "primary" }
       guest-tv   = { host = 13, mac = "c0:23:8d:74:d6:1e", ap = "office" }
+
+      family-appletv  = { host = 14, mac = "60:65:25:f2:aa:1c" }
+      primary-appletv = { host = 15, mac = "8c:26:aa:e5:4f:c6", ap = "primary" }
+      guest-appletv   = { host = 16, mac = "8c:26:aa:de:fc:9e", ap = "office" }
 
       entry-camera  = { host = 20, mac = "90:41:b2:38:50:d2", ap = "family" }
       server-camera = { host = 21, mac = "90:41:b2:38:4e:08", ap = "office" }
@@ -61,6 +53,12 @@ locals {
       ice-maker    = { host = 35, mac = "fc:b9:7e:5f:cd:0d", ap = "family" }
       printer      = { host = 36, mac = "08:f9:7e:54:20:b0", ap = "office" }
       kettle       = { host = 37, mac = "8c:4b:14:9d:18:f8", ap = "family" }
+
+      family-sonos       = { host = 40, mac = "74:ca:60:40:00:fc" }
+      family-sonos-sub   = { host = 41, mac = "c4:38:75:d5:e2:a8" }
+      primary-sonos      = { host = 42, mac = "80:4a:f2:ae:b0:6e" }
+      primary-bath-sonos = { host = 43, mac = "80:4a:f2:a9:71:df" }
+      portable-sonos     = { host = 44, mac = "c4:38:75:cd:e3:96" }
 
       thermostat   = { host = 50, mac = "3c:31:74:df:bc:d6", ap = "family" }
       garage-door  = { host = 51, mac = "cc:6a:10:c6:5a:b6", ap = "garage" }
