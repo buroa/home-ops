@@ -12,9 +12,8 @@ locals {
     }
 
     servers = {
-      tank              = { host = 5, mac = "a2:8d:d9:23:7b:d3" }
-      ups               = { host = 6, mac = "00:c0:b7:96:c0:1b" }
-      zigbee-controller = { host = 7, mac = "fc:e8:c0:f8:6d:cb" }
+      tank = { host = 5, mac = "a2:8d:d9:23:7b:d3" }
+      ups  = { host = 6, mac = "00:c0:b7:96:c0:1b" }
 
       m0 = { host = 10, mac = "58:47:ca:7f:e4:f6" }
       m1 = { host = 11, mac = "58:47:ca:7f:d4:32" }
@@ -33,6 +32,8 @@ locals {
     }
 
     iot = {
+      zigbee-controller = { host = 5, mac = "fc:e8:c0:f8:6d:cb" }
+
       xbox       = { host = 10, mac = "20:16:42:2f:42:63" }
       family-tv  = { host = 11, mac = "34:19:4d:3d:99:d8", ap = "family" }
       primary-tv = { host = 12, mac = "34:e6:e6:cb:f7:56", ap = "primary" }
