@@ -12,7 +12,7 @@ locals {
     }
 
     servers = {
-      tank = { host = 5, mac = "a2:8d:d9:23:7b:d3" }
+      tank = { host = 5, mac = "5c:06:22:03:5a:bb" }
       ups  = { host = 6, mac = "00:c0:b7:96:c0:1b" }
 
       m0 = { host = 10, mac = "58:47:ca:7f:e4:f6" }
