@@ -22,12 +22,12 @@ spec:
         admin:
           password: { env: KRITIKA_AUTH_ADMIN_PASSWORD }
       review:
-        model: openrouter/~openai/gpt-sol-latest
-        fallback: openrouter/~anthropic/claude-opus-latest
+        model: chatgpt/~sol-latest
+        fallback: openrouter/~openai/gpt-sol-latest
         approve: true
       confidence:
-        model: openrouter/~anthropic/claude-sonnet-latest
-        fallback: openrouter/~openai/gpt-sol-latest
+        model: anthropic/~sonnet-latest
+        fallback: openrouter/~anthropic/claude-sonnet-latest
       embedding:
         model: openrouter/voyageai/voyage-code-4
         dims: 1024
@@ -41,6 +41,12 @@ spec:
           privateKey: { env: KRITIKA_GITHUB_PRIVATE_KEY }
           webhookSecret: { env: KRITIKA_GITHUB_WEBHOOK_SECRET }
       providers:
+        anthropic:
+          type: anthropic
+          apiKey: { env: KRITIKA_ANTHROPIC_API_KEY }
+          pricing:
+            ~sonnet-latest: { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 }
+        chatgpt: { type: chatgpt }
         openrouter: { type: openrouter, apiKey: { env: KRITIKA_OPENROUTER_API_KEY } }
       egress:
         allow: ["*"]
