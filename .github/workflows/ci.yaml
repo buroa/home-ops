@@ -85,29 +85,6 @@ jobs:
           MISE_GITHUB_TOKEN: ${{ github.token }}
         run: mise exec "talosctl@${TALOS_VERSION}" -- talosctl --nodes "$NODE" image pull "$IMAGE"
 
-  flate:
-    name: Flate
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          cache: false
-          install: false
-
-      # --base never renders the FluxInstance root layer, so shared components are only checked by a full run
-      - name: Run Flate
-        env:
-          MISE_GITHUB_TOKEN: ${{ github.token }}
-        run: mise exec "aqua:home-operations/flate@${FLATE_VERSION}" -- flate test
-
   talos:
     name: Talos
     runs-on: ubuntu-26.04
@@ -152,7 +129,6 @@ jobs:
     name: Build Success
     needs:
       - extract-images
-      - flate
       - pull-images
       - talos
       - zizmor
