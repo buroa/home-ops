@@ -186,7 +186,7 @@ spec:
           downsampling.period: 30d:5m,180d:1h
         image:
           repository: victoriametrics/victoria-metrics
-          tag: v1.158.0-enterprise
+          tag: v1.159.0-enterprise
         resources:
           requests:
             cpu: 150m
