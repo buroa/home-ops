@@ -60,6 +60,9 @@ locals {
       primary-sonos      = { host = 42, mac = "80:4a:f2:ae:b0:6e" }
       primary-bath-sonos = { host = 43, mac = "80:4a:f2:a9:71:df" }
       portable-sonos     = { host = 44, mac = "c4:38:75:cd:e3:96" }
+      office-sonos       = { host = 45, mac = "f8:5c:24:4c:5c:fa", ap = "office" }
+      guest-bath-sonos   = { host = 46, mac = "f8:5c:24:4c:5c:56", ap = "primary" }
+      powder-sonos       = { host = 47, mac = "f8:5c:24:4c:68:3e", ap = "primary" }
 
       thermostat   = { host = 50, mac = "3c:31:74:df:bc:d6", ap = "family" }
       garage-door  = { host = 51, mac = "cc:6a:10:c6:5a:b6", ap = "garage" }
