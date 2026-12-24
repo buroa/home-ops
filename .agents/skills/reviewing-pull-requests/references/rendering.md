@@ -1,67 +1,50 @@
 # Rendering a HelmRelease with flate
 
-A render shows the Kubernetes resources that a chart produces. Run flate
-from the repository root. A namespace groups resources in Kubernetes.
-Use `-n` to select the namespace of the HelmRelease.
+When a chart version or a HelmRelease's values change, render the
+HelmRelease with this repository's values, from the repository root.
 
-A merge base is a shared commit that Git uses to compare branches. If a
-chart version or HelmRelease values change, compare the pull request
-render with the merge-base render.
+With git history, diff the whole tree against the base, which flate renders
+from that revision's Git objects:
 
 ```
-flate diff hr '<name>' -n '<namespace>' --base '<merge-base-sha>' --no-progress -o diff
+flate diff all --base origin/main --skip-kinds=Secret --no-progress -o diff
 ```
 
-If a local clone has Git history, use `git merge-base HEAD '<target-ref>'`.
-In kritika, run the first `gh` command to get the base and head SHAs. A SHA
-identifies a Git commit. The base comes from the target branch. The head
-is the commit under review. Use the two SHAs in the second `gh` command
-to get the merge base.
+flate skips Secrets and CRDs by default; `--skip-kinds=Secret` skips only
+Secrets. Do not narrow the diff with `-n`: it can print nothing and exit 0
+for a real change.
+
+Without history, as in kritika's checkout, build the head of the
+HelmRelease's namespace alone:
 
 ```
-gh api 'repos/<owner>/<repo>/pulls/<number>' --jq '{base: .base.sha, head: .head.sha}'
-gh api 'repos/<owner>/<repo>/compare/<base-sha>...<head-sha>' --jq '.merge_base_commit.sha'
+flate build all -n <namespace> --no-progress
 ```
 
-Kritika writes the head files to a checkout, a local copy of the files.
-The `origin` remote points to the repository on the server. The checkout
-has a `.git` directory with that remote and no commits. If the checkout
-lacks the merge base, flate fetches it from `origin`.
-
-If you cannot get the merge-base SHA, pass the target branch to `--base`.
-Say that the diff compares against the latest commit on that branch.
-
-The baseline is the version that flate compares with the head. If the
-checkout lacks Git metadata, look for the baseline files in a separate
-directory. If you have those files, pass their directory to `--path-orig`
-in place of `--base`.
-
-If you cannot get a baseline, render the head with this command. State
-that the review covers the head render only.
+A namespace that matches nothing also exits 0, so the render counts as a
+check only when `flate test` lists the HelmRelease with `✓`:
 
 ```
-flate build hr '<name>' -n '<namespace>' --no-progress
+flate test -n <namespace> --no-progress
 ```
 
-If the render stays the same, flate can exit with a nonzero status and
-show `no HelmRelease named "<name>"`. If you see that error, make sure
-that the name and namespace are correct. Read the other messages before
-you conclude that the render stayed the same.
+To check a CRD schema, build with `--only-kinds=CustomResourceDefinition`,
+or read it upstream at the new tag when that output is too large to keep.
 
-If a change causes the HelmRelease under review to fail to render, report
-the failure on the changed line. For example, the chart schema can reject
-a value. A template can fail with the values of this repository. If flate
-fails to fetch a source, say which render you cannot inspect.
+A namespace build renders every app in the namespace, and one failure sets
+the exit status: stderr names the HelmRelease that failed, and the others
+still render. Only a failure the change caused is a finding on the changed
+line: a value the chart's schema rejects, a template that errors on this
+repository's values. A failed input the change does not touch, or a source
+flate failed to fetch, says nothing about the change.
 
-The render estimates what Flux applies to the cluster. flate renders
-without access to the cluster. The render includes the patches that Flux
-applies from a parent Kustomization.
-
-A CRD defines a Kubernetes resource type. flate leaves out CRDs and
-Secrets. If a template uses the Kubernetes version, flate supplies its
-bundled version.
-
-Use the rendered labels, resource names, and ports to find what depends
-on the change. If the render is too long, use `--only-kinds <Kind>,<Kind>`
-to show the resource types you need. If only the head renders, use
-upstream sources or references in this repository to find the old output.
+A render that succeeds is an offline approximation of what the cluster
+applies: Secrets are left out, patches Flux applies from a parent
+Kustomization are missing, and templates that branch on Kubernetes
+capabilities see flate's bundled version, not the cluster's. Within that,
+take the label values, resource names and ports the search for
+dependents needs from the render rather than from a reading of the template.
+When the whole output is too long, narrow a build with `--only-kinds <kind>`
+or filter the rendered YAML. Where only the head renders, what the base
+produced is read upstream, or from the names this repository already
+refers to.
