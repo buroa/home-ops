@@ -1,202 +1,183 @@
 ---
 name: reviewing-pull-requests
-description: Review home-ops pull requests and Renovate updates. Find what changed in other projects and what those changes affect under kubernetes/.
+description: Use when reviewing a pull request or Renovate update in this Flux repository, or checking what a change under kubernetes/ affects. Covers finding a dependency's upstream, breaking changes, Renovate's rules here, searching what depends on a change, and what a check proves. references/rendering.md renders and diffs HelmReleases with flate.
 ---
 
 # Reviewing pull requests in home-ops
 
-Flux applies `kubernetes/` from `main` to the cluster. A merge goes live
-within minutes. Secrets are ExternalSecrets that come from 1Password.
-Judge their key names and mappings from the manifests.
+Flux reconciles `kubernetes/` from `main`: a merge rolls out within
+minutes. Secrets are ExternalSecrets from 1Password: judge key names and
+mappings from the manifests.
 
-A HelmRelease tells Flux which chart and values to use.
+Use the sections that fit the pull request: a Renovate update, on a
+`renovate/` branch; a change under `kubernetes/`, a Renovate update's
+included; what a check proves, for every review; and kritika's account,
+when the review runs in kritika.
 
 ## A Renovate update
 
-A dependency is a package that this repository uses. Upstream is the
-project that publishes it. If the pull request uses a `renovate/`
-branch, find what changed upstream between the two versions. Find what
-depends on those changes in this repository.
-
-- Read GitHub with `gh`.
-- Read the changelog or the documentation site of a project with `curl`.
-- Inspect images and OCI charts with `fetch_oci` in kritika or `crane`
-  locally. See `references/registry.md`.
+Judge whether the update is safe to merge: what changed upstream between
+the old and new versions, and whether anything in this repository depends
+on it. GitHub is read with `gh`; a project's own changelog or
+documentation site with `curl`; an image or an OCI chart from its
+registry.
 
 ### The update
 
-The diff shows the lines that the pull request changes. Get these facts
-from the title, body, labels, and diff.
+Take from the title, body, labels and diff: the package and its datasource
+(container image, Helm chart as an `OCIRepository`, GitHub Action, mise
+tool, Grafana dashboard, Renovate preset), the old and new version or
+digest, the update type from the `type/*` label, and the changed files,
+which are the call sites that consume the dependency.
 
-- The package and its type: container image, Helm chart as an
-  `OCIRepository`, GitHub Action, mise tool, Grafana dashboard, or Renovate
-  preset.
-- The old and the new version or digest. A digest identifies the exact
-  content of an image or chart.
-- The update type, from the `type/*` label.
-- The changed files. These are the places that use the dependency.
-
-Read the collapsed `Release Notes` section in the pull request first.
-Use the upstream release notes in these cases.
-
-- The section is missing, cut short, or not clear.
-- The update is a major update.
-- The update skips several versions. Read the notes for each release after
-  the old version up to and including the new version. A breaking change
-  can occur in a release that the update skips.
+Renovate's body carries a collapsed **Release Notes** section with upstream
+excerpts. Read it first. Go upstream when it is missing, truncated or
+ambiguous, and always for a major update or a jump over several versions:
+read every intermediate release, breaking changes land in the middle.
 
 ### Finding the upstream
 
-- An image at `<registry>/<owner>/<repo>` usually comes from
-  `<owner>/<repo>` on GitHub. If it does not, the pull request body or the
-  `org.opencontainers.image.source` label of the image names the source.
-  Read the label as `references/registry.md` describes.
-- Inspect the pinned image digest. Compare its version and revision labels
-  with the release under review.
-- Find the chart source in the `OCIRepository` chart template of the app
-  (`spec.chart` in `helmrelease.yaml`). The `spec.chart.spec.url` gives the
-  registry path. The `spec.chart.spec.ref.tag` gives the chart version.
-- For a chart at `oci://<registry>/<owner>/...`, read `sources` or `home`
-  from the chart configuration in the registry. These fields can name
-  the GitHub repository.
-- If the chart path is under `ghcr.io/home-operations/charts-mirror/<chart>`,
-  the chart is a mirror. A mirror is a copy of a chart that its project
-  does not publish in OCI form. `apps/<chart>/metadata.yaml` in
-  `home-operations/charts-mirror` names the upstream Helm repository. The
-  changelog and the releases of the chart are in the GitHub repository of
-  that project.
-- The chart version and the app version are different. Read the changelog
-  of the chart. If `appVersion` changed, also read the changelog of the
-  application.
-- Some repositories publish many charts. Their release tags start with the
-  chart name, for example `<chart>-1.2.3` in place of `v1.2.3`. If you
-  cannot find a release, list the releases. Look for the chart name.
-- In a digest-only update, the version tag stays the same. Compare
-  `created` and `revision` for the old and new digests. Say whether the
-  project rebuilt the image. If you can find the reason, give it. A
-  security fix or a `latest`-style tag can explain a rebuild. Name the
-  source revision of the new build.
-- If a release note says "see #2785", read the reference with
-  `gh issue view` or `gh pr view`. If it is an issue, find the merged pull
-  request that closed it
-  (`gh pr list -R <repo> --search "#<n>" --state merged`). The pull request
-  shows what changed and the scope of the change. The issue and the release
-  note sometimes do not.
+- An image at `<registry>/<owner>/<repo>` usually comes from `<owner>/<repo>`
+  on GitHub; otherwise the body or the image's
+  `org.opencontainers.image.source` label names the source.
+- An image update is checked against the image itself: read the pinned
+  digest's config from the registry. Its version and revision labels show
+  what it was built from, to compare with the release reviewed here. On
+  `ghcr.io/home-operations/*` images the revision is a
+  `home-operations/containers` commit, not the app's: its diff says why a
+  digest-only update was rebuilt.
+- When a new tag or digest drops a platform that the old one had, compare it
+  with the nodes' architecture, which the factory image URL in
+  `talos/mise.toml` names: an image without that platform is a finding.
+- A chart's source is the `OCIRepository` chart template in the app's
+  `helmrelease.yaml` (`spec.chart.kind: OCIRepository`): its
+  `spec.chart.spec.url` is the registry path and `spec.chart.spec.ref.tag`
+  the version. A path under an
+  owner (`oci://<registry>/<owner>/...`) is that owner's chart on GitHub,
+  where `Chart.yaml`'s `sources` or `home` confirms the repository; the
+  config of the chart's tag in the registry is its `Chart.yaml`. A path
+  under `ghcr.io/home-operations/charts-mirror/<chart>` is a mirror of a
+  chart whose project publishes none in OCI form:
+  `apps/<chart>/metadata.yaml` in `home-operations/charts-mirror` names the
+  upstream Helm repository, and the chart's changelog and releases are in
+  that project's own GitHub repository. Chart version and app version
+  differ: read the chart's changelog, and the application's too when
+  `appVersion` moved.
+- A repository that publishes many charts prefixes its release tags with
+  the chart name (`<chart>-1.2.3`, not `v1.2.3`). When a release is not
+  found, list releases and look for the chart name.
+- A digest-only update moved no version: say whether the tag was rebuilt
+  (a security rebuild or a `latest`-style pin), and from what: compare the
+  old and new digests' `created` and `revision`.
+- A release note that says "see #2785" is read with `gh issue view` or
+  `gh pr view`, and an issue is taken to the merged PR that closed it
+  (`gh pr list -R <repo> --search "#<n>" --state merged`): the PR says what
+  changed and in what scope, where the issue and the note may not.
 
 ### What breaks
 
-A CRD defines a Kubernetes resource type.
+Flag in each release: `BREAKING CHANGE`, `⚠` or `!:` markers; removed or
+renamed Helm values, CRD fields, environment variables and flags; a
+required Kubernetes, Flux, Talos or kernel version; one-way schema or
+data migrations; changed defaults (authentication, storage class, ports,
+probes); deprecations that became errors; new required keys with no
+default; and label values that changed while the key stayed, or resource
+names that dropped or gained a prefix, which break anything selecting on
+the old value while a search for the key still matches.
 
-Flag these items in each release:
+Minor and patch updates carry breaking changes too. "Chart name prefix
+removed" is ambiguous between label values and resource names: settle it
+from the PR or the template, not the sentence.
 
-- `BREAKING CHANGE`, `⚠`, or `!:` markers.
-- Helm values, CRD fields, environment variables, and flags that the
-  release removes or renames.
-- A new minimum version of Kubernetes, Flux, Talos, or the kernel.
-- Schema or data migrations that you cannot reverse.
-- Changed defaults, for example authentication, storage class, ports, or
-  probes.
-- Deprecations that are now errors.
-- New required keys that have no default.
-- Label values that changed while the key stayed the same, and resource
-  names that lost or gained a prefix. These break anything that selects on
-  the old value, but a search for the key still finds a match.
+An update also moves images that appear nowhere in the diff: a chart or
+operator that changes its default images, or stops setting them and
+leaves them to another operator's built-in defaults. Name each such image
+with its old and new version, read from the chart's or operator's source
+at both versions. Nothing here pins them, so Renovate never raises them
+and the review is the only place they show. A version a chart sets by
+default, such as the image of a workload its operator manages, is the
+default in the chart's `values.yaml` at the new tag unless the
+HelmRelease values pin it.
 
-Minor and patch updates can also contain breaking changes. The phrase
-"Chart name prefix removed" can refer to label values or resource names.
-Use the pull request or the template to find which one changed.
-
-Look for image changes outside the diff. A chart or operator can change
-its default image or let another operator choose the image. Report the
-old and new image versions. Read the chart or operator source at both
-versions. Make sure that you know whether the HelmRelease pins the image.
-
-If the update is under `kubernetes/`, follow
-[A change under `kubernetes/`](#a-change-under-kubernetes). If a breaking
-change has no dependents here, say what you searched in the review
-summary.
+For an update under `kubernetes/`, render it and search what depends on it
+as [a change under `kubernetes/`](#a-change-under-kubernetes) describes. A
+breaking change that touches nothing here is not a finding: one sentence in
+the take, with the search that came up empty, is enough.
 
 ### Renovate's rules
 
-`.renovaterc.json5` defines how Renovate treats this update:
-
-- Its `automerge` rules say whether the pull request merges without a
-  person. If it does, the review is the last look before the merge.
-- Its `groupName` rules say which pull requests update several packages
-  together. The review must cover each of these packages.
-- Its labels, and the `!` that the shared preset adds to a major update,
-  must agree with the title. If they do not agree, add a note.
+`.renovaterc.json5` is the source for how Renovate treats this update:
+its `automerge` rules say whether the PR merges on its own, in which case
+the review is the last look before the merge; its `groupName` rules say
+which PRs move several packages at once, each of which the review
+covers. The shared preset puts `!` only in the title of a major update and
+of a minor update from 0.x.
 
 ## A change under `kubernetes/`
 
-If flate is available and a chart version or HelmRelease value changes,
-follow `references/rendering.md` to render the HelmRelease.
+When a chart version or a HelmRelease's values change, render the
+HelmRelease as `references/rendering.md` describes when `flate` is
+available.
 
-### What depends on the change?
+### Exposure here
 
-Search `kubernetes/` for uses of the old name, label, value, or field.
+The question is not whether this repository sets the old thing but whether
+anything here depends on it. Search `kubernetes/` for:
 
-- A label key or value. Search for anything that selects on it: the
-  `matchLabels` and `selector` fields of monitors, network policies,
-  and disruption budgets. Also search the label matchers in PromQL rules
-  and dashboards.
-- A resource name. Search for anything that refers to it: route
-  backends, cross-namespace DNS names
-  (`<name>.<namespace>.svc.cluster.local`), selectors, and Flux `dependsOn`
-  and `healthChecks`.
-- A value, a flag, or a CRD field. Search the HelmRelease `values`,
-  `valuesFrom`, and `postRenderers`, and the kustomize patches. Include the
-  patches that the FluxInstance in
+- **a label key or value**: whatever selects on it, such as `matchLabels`
+  and `selector` fields of monitors, network policies and disruption
+  budgets, and label matchers in PromQL rules and dashboards;
+- **a resource name**: whatever refers to it, such as route backends,
+  cross-namespace DNS (`<name>.<namespace>.svc.cluster.local`), selectors,
+  and Flux `dependsOn` and `healthChecks`;
+- **a value, flag or CRD field**: the HelmRelease `values`, `valuesFrom`,
+  `postRenderers`, kustomize patches, including those the FluxInstance in
   `kubernetes/apps/flux-system/flux-operator/instance` applies to every
-  HelmRelease, for example a CRD upgrade policy. Also
-  include the custom resources that other apps create from the CRDs of the
-  dependency (`apiVersion: <group>`).
+  HelmRelease (a CRD upgrade policy among them), and the custom resources
+  other apps create from the dependency's CRDs (`apiVersion: <group>`).
 
-Some apps save configuration from their UI on a volume. If a change can
-affect that configuration or a UI integration, say what Git cannot show.
+An app configured through its own UI keeps that configuration on its
+volume, not in git, so a search of this repository proves nothing about
+it: an affected integration or setting there is one the review could not
+verify.
 
-Before you suggest a new name or value, make sure that it is correct.
-Read the upstream diff or the chart template at the new tag. Use this
-command to get the template.
+Before prescribing a rename or a new value, confirm it from the upstream
+PR's diff or from the chart's template at the new tag, read raw with
+`gh api -H "Accept: application/vnd.github.raw+json" repos/<owner>/<repo>/contents/<path>?ref=<tag>`.
+Without that, make it a check to do after the merge rather than an edit; a
+wrong edit that gets applied is worse than none.
 
-```
-gh api -H "Accept: application/vnd.github.raw+json" repos/<owner>/<repo>/contents/<path>?ref=<tag>
-```
+A finding anchors to the changed line in the diff; name the dependent
+file and line in its explanation.
 
-If you cannot make sure that the edit is correct, describe what to examine
-after the merge. An incorrect edit can cause a new problem.
+## What a check proves
 
-Put a finding on the changed line in the diff. In its explanation, name the
-file and the line that depend on the change.
-
-## What the evidence shows
-
-- Say what each check showed. A successful render shows that flate
-  fetched the chart and used the values of this repository.
-- A release can change a default to a value that this repository already
-  sets explicitly. Then nothing changes here. A prerequisite that comes
-  with the release, for example a kernel or Kubernetes version, needs its
-  own check.
-- Compare a version requirement with the version that this repository
-  targets. Read the target from the file that pins it. A target in git does
-  not prove that every node runs that version. Say that the line depends on
-  the target.
-- Give the value that you found. Name the file or source that shows it.
-  For example, write "`auth.enabled: true` already set in the HelmRelease
-  values".
-- Say what the repository cannot show. Name what to examine after the
-  merge.
+- Write an inference out, and only one the evidence carries. A render of
+  the new chart that succeeded proves the tag exists and the values fit
+  its schema. A default the release changes to a value this repository
+  already sets explicitly changes nothing here; a prerequisite that comes
+  with it, such as a kernel or Kubernetes version, is checked on its own.
+- A version requirement is checked against the version this repository
+  targets, read from where it pins it. A target in git is not proof that
+  a rollout reached every node: say that the line rests on the target.
+- Put the evidence in the claim: the value found and the file it came
+  from, or the source that says so. "`auth.enabled: true` already set in
+  the HelmRelease values" carries its proof; "auth checked" does not.
+- What the repository cannot show is not a check: say what could not be
+  verified and what to look at after the merge.
 
 ## In kritika
 
-The confidence scorer rates the review. It sees the review and its
-sources. It sees which commands ran or failed. It relies on the review
-for what the command output showed.
+kritika's confidence scorer judges the review by its checked lines and the
+sources it lists. It has the description, the diff and the names of the
+commands the review ran, but no tools: it never sees what a command
+printed, and a release-note entry that no checked line covers lowers its
+score.
 
-For a dependency update, give each breaking change, upgrade note, and
-upgrade step its own checked line or finding. State what you examined.
-State what you found. Name the source. If an item does not apply here,
-say why.
+- For an update, give every entry under the release notes' breaking
+  changes and upgrade notes, and every step the upgrade guide names, a
+  checked line of its own, including one that touches nothing here: name
+  the entry, then why it does not apply or what it changes.
 
-Use the explicit baseline in `references/rendering.md` to diff a
-HelmRelease from the kritika checkout.
+kritika's checkout has no git history, so only the head renders, as
+`references/rendering.md` says.
