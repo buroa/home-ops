@@ -23,7 +23,7 @@ spec:
           app:
             image:
               repository: ghcr.io/silo-server/silo-server
-              tag: build-3735@sha256:dbdfe35a467e92efd7c3838ba0a484fc5cb2e800908a1cdb1ab5d6526982c1c7
+              tag: build-3814@sha256:50a22af8441a8d4432d3bc69775703281f0aed1353f5455f126cf3abf58eedd8
             command: ["silo"]
             env:
               MODE: transcode
