@@ -10,7 +10,7 @@ spec:
     spec:
       url: oci://ghcr.io/home-operations/charts-mirror/k8s-gpu-dra-driver
       ref:
-        tag: 1.0.1
+        tag: 1.1.0
   interval: 1h
   values:
     cdi:
