@@ -2,7 +2,6 @@ min_version = "2026.11.3"
 monorepo_root = true
 
 [env]
-FLATE_PATH = '{{config_root}}/kubernetes/apps'
 KUBECONFIG = '{{config_root}}/kubernetes/kubeconfig'
 MINIJINJA_CONFIG_FILE = '{{config_root}}/.minijinja.toml'
 TALOSCONFIG = '{{config_root}}/talos/talosconfig'
