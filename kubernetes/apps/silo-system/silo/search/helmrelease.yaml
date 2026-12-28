@@ -16,6 +16,7 @@ spec:
     controllers:
       silo-search:
         type: statefulset
+        strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
