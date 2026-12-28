@@ -16,6 +16,7 @@ spec:
     controllers:
       qbittorrent:
         type: statefulset
+        strategy: Recreate
         containers:
           app:
             image:
@@ -55,7 +56,6 @@ spec:
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
         statefulset:
-          podManagementPolicy: Parallel
           volumeClaimTemplates:
             - name: config
               accessMode: ReadWriteOnce
