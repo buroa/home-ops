@@ -5,14 +5,8 @@ kind: Kustomization
 metadata:
   name: brrpolice
 spec:
-  components:
-    - ../../../../components/kopiur
   interval: 1h
   path: ./kubernetes/apps/default/brrpolice/app
-  postBuild:
-    substitute:
-      APP: brrpolice
-      KOPIUR_CLAIM: data-brrpolice-0
   prune: true
   sourceRef:
     kind: ExternalArtifact
