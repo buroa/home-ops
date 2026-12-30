@@ -103,7 +103,7 @@ spec:
           kind: Restore
           name: "{{ .Release.Name }}"
         globalMounts:
-          - path: /config/silo
+          - path: /config
       config-file:
         type: configMap
         name: "{{ .Release.Name }}-configmap"
