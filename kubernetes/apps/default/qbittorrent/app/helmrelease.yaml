@@ -20,8 +20,8 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/home-operations/qbittorrent-libtorrentv1
-              tag: 5.3.2@sha256:cd28030f2e486e2a139f557bdd9b0249b1fe22091c33b9c852fd896a471e9f0b
+              repository: ghcr.io/home-operations/qbittorrent
+              tag: 5.3.2@sha256:521b3d7d413eef94113ae9fde15c7589fc83480754a279d2da87d45b4d8b53f3
             env:
               QBT_TORRENTING_PORT: &bittorrentPort 50413
               QBT_WEBUI_PORT: &port 80
