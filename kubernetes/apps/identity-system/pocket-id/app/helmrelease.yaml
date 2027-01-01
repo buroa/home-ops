@@ -85,17 +85,8 @@ spec:
         runAsUser: 1000
         runAsGroup: 1000
     persistence:
-      tmpfs:
+      tmp:
         type: emptyDir
-        advancedMounts:
-          pocket-id:
-            app:
-              - path: /app/cache
-                subPath: cache
-              - path: /app/data
-                subPath: data
-              - path: /tmp
-                subPath: tmp
     route:
       app:
         annotations:
