@@ -15,6 +15,8 @@ spec:
   values:
     controllers:
       pocket-id:
+        replicas: 2
+        strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -23,9 +25,9 @@ spec:
               repository: ghcr.io/pocket-id/pocket-id
               tag: v3.6.0@sha256:ac9641f9d6edf9f98f02aa946706206fea63ffe18e8d7c05fe142c8f03b9de21
             env:
-              ALLOW_INSECURE_CALLBACK_URLS: false
               ANALYTICS_DISABLED: true
               APP_URL: https://id.k13.dev
+              CACHE_PATH: /tmp/cache
               DB_CONNECTION_STRING:
                 valueFrom:
                   secretKeyRef:
@@ -33,6 +35,7 @@ spec:
                     key: uri
               EMAIL_VERIFICATION: required
               FILE_BACKEND: database
+              HA_ENABLED: true
               OTEL_EXPORTER_PROMETHEUS_HOST: 0.0.0.0
               OTEL_EXPORTER_PROMETHEUS_PORT: &metricsPort 8080
               OTEL_METRICS_EXPORTER: prometheus
@@ -41,7 +44,6 @@ spec:
               SMTP_FROM: id@k13.dev
               SMTP_HOST: smtp-relay.networking.svc.cluster.local
               SMTP_PORT: 25
-              SMTP_TLS: none
               TRUST_PROXY: 10.244.0.0/16
               TZ: America/Chicago
               UI_CONFIG_DISABLED: true
@@ -98,8 +100,8 @@ spec:
       app:
         annotations:
           gatus.home-operations.com/endpoint: |-
-            conditions: ["[STATUS] == 204"]
-            path: /healthz
+            conditions: ["[STATUS] == 200"]
+            path: /.well-known/openid-configuration
         hostnames:
           - id.k13.dev
         parentRefs:
