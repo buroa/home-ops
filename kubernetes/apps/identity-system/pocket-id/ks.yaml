@@ -17,17 +17,10 @@ spec:
       kind: Cluster
       name: pocket-id-postgres
       namespace: identity-system
-    - apiVersion: postgresql.cnpg.io/v1
-      kind: Database
-      name: pocket-id
-      namespace: identity-system
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
       current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
-    - apiVersion: postgresql.cnpg.io/v1
-      kind: Database
-      current: status.applied == true
   interval: 1h
   path: ./kubernetes/apps/identity-system/pocket-id/database
   postBuild:
