@@ -23,7 +23,7 @@ spec:
           app:
             image:
               repository: ghcr.io/home-operations/silo-server
-              tag: 0.24.3@sha256:bb0d8a19247d6c862dd99ada9d40b14eb6430396d9fab599e3dfc060592cc364
+              tag: 0.24.4@sha256:f25408a5c88a2f980b43be8f5665ca50f7a8d0d9eebdbafa8decf5b8d0b2cd48
             env:
               MODE: transcode
               POD_NAME:
